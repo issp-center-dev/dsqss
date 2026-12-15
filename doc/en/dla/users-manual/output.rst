@@ -285,7 +285,8 @@ The real space temperature Green's function is defined as the following:
   \right]
 
 that is, the Green's function :math:`\left\langle M_i^+(\tau) M_j^-(0) \right\rangle` symmetrized under :math:`\tau \leftrightarrow \beta - \tau`
-(the two terms coincide when the magnetization or the particle number is zero, e.g., in zero magnetic field).
+(the two terms coincide in the presence of the spin-inversion symmetry, e.g., in zero magnetic field,
+or the particle-hole symmetry, e.g., hard-core bosons at half filling on a bipartite lattice).
 Displacement :math:`\vec{r}_{ij}` and imaginary time :math:`\tau` are specified by the name ``C<k>t<t>`` as the same way of structure factor,
 where ``<k>`` is an index of the displacement specified by ``kind`` (the first element of each ``R`` tag) in the relative coordinate XML file,
 and ``<t>`` is an index of the discretized imaginary time, :math:`\tau = t \beta / N_\tau` with :math:`t = 0, 1, \dots, N_\tau - 1` and :math:`N_\tau` given by ``ntau``.
