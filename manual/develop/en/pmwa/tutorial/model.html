@@ -147,13 +147,18 @@ NMAX    = 1
 <p>PMWA can treat the models for hard-core boson and <span class="math notranslate nohighlight">\(S=1/2\)</span> XXZ system.
 The Hamiltonian for hard-core boson system is given by</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}{\cal H} &amp;= -t_{b} \sum_{\langle i, j\rangle}b_i^{\dagger} b_j + U_{BB}\sum_i n_i(n_i -1)
+\[\begin{split}{\cal H} &amp;= -t_{b} \sum_{\langle i, j\rangle}\left(b_i^{\dagger} b_j + b_j^{\dagger} b_i\right) + \frac{U_{BB}}{2}\sum_i n_i(n_i -1)
 +V_{B1}\sum_{\langle i, j\rangle} n_i n_j \\
-&amp;+\mu\sum_i n_i-\Gamma\sum_i(b_i^{\dagger}+b_i),\end{split}\]</div>
-<p>where <span class="math notranslate nohighlight">\(\langle i,j \rangle\)</span> indicates a nearest-neighbor pair.
+&amp;-\mu\sum_i n_i-\Gamma\sum_i(b_i^{\dagger}+b_i),\end{split}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\langle i,j \rangle\)</span> indicates a nearest-neighbor pair
+(note the sign of the chemical potential: a positive <span class="math notranslate nohighlight">\(\mu\)</span> favors a larger number of bosons).
 For <span class="math notranslate nohighlight">\(S=1/2\)</span> XXZ model, the hamiltonian is given by</p>
 <div class="math notranslate nohighlight">
 \[{\cal H}^{XXZ} = -J_{xy} \sum_{\langle i, j\rangle}(S_i^x S_j^x + S_i^y S_j^y)-J_z\sum_{\langle i, j\rangle}S_i^zS_j^z-H \sum_{i}S_{i}^z -\Gamma \sum_i S_i^x.\]</div>
+<p>The hopping <code class="docutils literal notranslate"><span class="pre">t</span></code> must be non-negative.
+For an antiferromagnetic <span class="math notranslate nohighlight">\(J_{xy} &lt; 0\)</span> on a bipartite lattice, <code class="docutils literal notranslate"><span class="pre">t</span></code> is therefore set to <span class="math notranslate nohighlight">\(|J_{xy}|\)</span> (<code class="docutils literal notranslate"><span class="pre">pmwa_pre</span></code> does this automatically),
+which amounts to rotating the spins on one sublattice by <span class="math notranslate nohighlight">\(\pi\)</span> about the <span class="math notranslate nohighlight">\(z\)</span> axis.
+Under this rotation the transverse field <span class="math notranslate nohighlight">\(\Gamma\)</span> of the above expression becomes a <em>staggered</em> transverse field, <span class="math notranslate nohighlight">\(-\Gamma \sum_i (-1)^i S_i^x\)</span>, in the original spin frame.</p>
 <p>The parameters specified in the input file and the parameters in the above expression correspond as follows.</p>
 <blockquote>
 <div><table class="docutils align-default">
