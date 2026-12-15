@@ -78,7 +78,7 @@ NTHERM = 100
 NDECOR = 100
 </pre></div>
 </div>
-<p>自分の好きなエディタで書くか, <code class="docutils literal notranslate"><span class="pre">sample/pmwa/1DDimer</span></code> ディレクトリにあるものを利用してください.
+<p>自分の好きなエディタで書くか, <code class="docutils literal notranslate"><span class="pre">sample/pmwa/1DHeisenberg</span></code> ディレクトリにある類似の入力ファイル (系のサイズと逆温度が小さいもの) を参考にしてください.
 このファイルを <code class="docutils literal notranslate"><span class="pre">pmwa_pre</span></code> に与えます.</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ pmwa_pre std.in
 </pre></div>
@@ -99,10 +99,10 @@ NDECOR = 100
 </section>
 <section id="id3">
 <h2><span class="section-number">5.3.3. </span>計算結果の解釈<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
-<p>計算結果は出力ファイル sample.log に書き出されます.
+<p>計算結果は出力ファイル sample.log.0 に書き出されます (<code class="docutils literal notranslate"><span class="pre">outfile</span></code> で指定した名前の末尾に MPI のランク番号が付きます).
 エネルギーは</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ grep ene sample.log
-R ene  = -0.5705441 0.0003774399737579577
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ grep ene sample.log.0
+R ene  = -0.4671043750000001 0.003447612152966477
 </pre></div>
 </div>
 <p>となります. なお, DSQSS/PMWAの場合は横磁場を必ず入れる必要があります.

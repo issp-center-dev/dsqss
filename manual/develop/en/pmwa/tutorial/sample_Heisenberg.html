@@ -75,7 +75,7 @@ NTHERM = 100
 NDECOR = 100
 </pre></div>
 </div>
-<p>This file is located in <code class="docutils literal notranslate"><span class="pre">sample/pmwa/1DDimer</span></code> directory.
+<p>A similar input file (with a smaller system size and inverse temperature) is located in <code class="docutils literal notranslate"><span class="pre">sample/pmwa/1DHeisenberg</span></code> directory.
 Next, type the following command:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ pmwa_pre std.in
 </pre></div>
@@ -96,10 +96,10 @@ Next, type the following command:</p>
 </section>
 <section id="analyze-calculation-results">
 <h2><span class="section-number">5.3.3. </span>Analyze calculation results<a class="headerlink" href="#analyze-calculation-results" title="Link to this heading">¶</a></h2>
-<p>The calculation result is written to the output file <code class="docutils literal notranslate"><span class="pre">sample.log</span></code>.
+<p>The calculation result is written to the output file <code class="docutils literal notranslate"><span class="pre">sample.log.0</span></code> (the MPI rank is appended to the name given by <code class="docutils literal notranslate"><span class="pre">outfile</span></code>).
 The energy is obtained by typing the following command:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ grep ene sample.log
-R ene  = -0.5705441 0.0003774399737579577
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ grep ene sample.log.0
+R ene  = -0.4671043750000001 0.003447612152966477
 </pre></div>
 </div>
 <p>In the case of DSQSS / PMWA, it is necessary to insert a transverse magnetic field. Therefore, please note that extrapolation is necessary to obtain the result at zero magnetic field.</p>
