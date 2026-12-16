@@ -73,14 +73,14 @@ inline bool isClosing(const std::string& key) {
 }
 
 inline const std::string getOpeningName(const std::string& key) {
-  if (!isOpening(key)) exit(0);
+  if (!isOpening(key)) exit(1);
   int n = key.length();
   std::string ans = key.substr(1, n - 2);
   return ans;
 }
 
 inline const std::string getClosingName(const std::string& key) {
-  if (!isClosing(key)) exit(0);
+  if (!isClosing(key)) exit(1);
   int n = key.length();
   std::string ans = key.substr(2, n - 3);
   return ans;
@@ -249,7 +249,7 @@ bool Block::syntax_error() {
 void Block::read() {
   using std::string;
   //  printf("Block::read> Pass 1\n");
-  if (syntax_error()) exit(0);
+  if (syntax_error()) exit(1);
 
   if (NV > 0) Value.init("Value", 1, NV);
   if (NB > 0) SubBlock.init("SubBlock", 1, NB);
@@ -295,7 +295,7 @@ inline std::string& Block::getString(const int i) {
   if (i < 0 || i >= NV) {
     printf("Block::getString> Error.\n");
     printf("  The argument (= %d) is out of the bounds [0,%d).\n", i, NV);
-    exit(0);
+    exit(1);
   }
 #endif
   return Value[i];
@@ -306,7 +306,7 @@ inline int Block::getInteger(const int i) {
   if (i < 0 || i >= NV) {
     printf("Block::getInteger> Error.\n");
     printf("  The argument (= %d) is out of the bounds [0,%d).\n", i, NV);
-    exit(0);
+    exit(1);
   }
 #endif
   std::string& s = getString(i);
@@ -318,7 +318,7 @@ inline double Block::getDouble(const int i) {
   if (i < 0 || i >= NV) {
     printf("Block::getDouble> Error.\n");
     printf("  The argument (= %d) is out of the bounds [0,%d).\n", i, NV);
-    exit(0);
+    exit(1);
   }
 #endif
   std::string& s = getString(i);
@@ -338,7 +338,7 @@ inline Block& Block::getElement(const std::string& name) {
     printf("Block::getElement> Error.\n");
     printf("  Tried to find a subblock '%s',\n", name.c_str());
     printf("  but no such block exists in a block '%s'.\n", getName().c_str());
-    exit(0);
+    exit(1);
   }
 }
 
@@ -360,7 +360,7 @@ inline Block& Block::getElement(const std::string& name,
     printf("Block::getElement> Error.\n");
     printf("  Tried to find a subblock '%s',\n", name.c_str());
     printf("  but no such block exists in a block '%s'.\n", getName().c_str());
-    exit(0);
+    exit(1);
   }
 }
 

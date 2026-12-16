@@ -271,7 +271,7 @@ void Quantities::read_sf() {
   if (count != Nline) {
     cout << "ERROR Nline( " << Nline << " ) != count( " << count << " )"
          << endl;
-    exit(0);
+    exit(1);
   }
 }
 #endif

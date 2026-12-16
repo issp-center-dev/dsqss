@@ -33,13 +33,13 @@ class IndexSystem {
   IndexSystem operator=(IndexSystem& I) {
     printf("IndexSystem::=()> Error.\n");
     printf("  ... The copy operation is prohibited.\n");
-    exit(0);
+    exit(1);
   }
 
   IndexSystem(IndexSystem& I) {
     printf("IndexSystem::IndexSystem> Error.\n");
     printf("  ... The copy operation is prohibited.\n");
-    exit(0);
+    exit(1);
   }
 
   ~IndexSystem() {
@@ -52,21 +52,21 @@ class IndexSystem {
   int dimension() {
     if (!initialized()) {
       printf("IndexSystem::dimension> Error. Not yet initialized.\n");
-      exit(0);
+      exit(1);
     }
     return D;
   }
   int size() {
     if (!initialized()) {
       printf("IndexSystem::size()> Error. Not yet initialized.\n");
-      exit(0);
+      exit(1);
     }
     return N;
   }
   int size(int i) {
     if (!initialized()) {
       printf("IndexSystem::size(int)> Error. Not yet initialized.\n");
-      exit(0);
+      exit(1);
     }
     return L[i];
   }
@@ -94,7 +94,7 @@ void IndexSystem::init(const int d, const int* l, const std::string& LBL0) {
   if (initialized()) delete[] L;
   if (d == 0) {
     printf("IndexSystem::init> Error. d = 0.\n");
-    exit(0);
+    exit(1);
   }
   INI = true;
   LBL = LBL0;
@@ -108,25 +108,25 @@ void IndexSystem::init(const int d, const int* l, const std::string& LBL0) {
   if (N == 0) {
     printf("IndexSystem::init> Error. N = 0.\n");
     for (int i = 0; i < d; i++) printf("  L[%d] = %d\n", i, L[i]);
-    exit(0);
+    exit(1);
   }
 }
 
 int IndexSystem::coord(const int ist, const int d) {
   if (!initialized()) {
     printf("IndexSystem::coord> Error. Not yet initialized.\n");
-    exit(0);
+    exit(1);
   }
 #ifdef DEB
   if (ist < 0 || ist >= N) {
     printf("IndexSystem::coord> Error. (%s)\n", LBL.c_str());
     printf("   The first argument %d is out of bounds.\n", ist);
-    exit(0);
+    exit(1);
   }
   if (d < 0 || d >= D) {
     printf("IndexSystem::coord> Error. (%s)\n", LBL.c_str());
     printf("   The second argument %d is out of bounds.\n", d);
-    exit(0);
+    exit(1);
   }
 #endif
   int K = 1;
@@ -141,13 +141,13 @@ int IndexSystem::coord(const int ist, const int d) {
 void IndexSystem::coord(const int ist, int* x) {
   if (!initialized()) {
     printf("IndexSystem::coord> Error. Not yet initialized.\n");
-    exit(0);
+    exit(1);
   }
 #ifdef DEB
   if (ist < 0 || ist >= N) {
     printf("IndexSystem::coord> Error. (%s)\n", LBL.c_str());
     printf("   The first argument %d is out of bounds.\n", ist);
-    exit(0);
+    exit(1);
   }
 #endif
   int I = ist;
@@ -161,7 +161,7 @@ int IndexSystem::operator()(const int* x) const {
   if (!initialized()) {
     printf(
         "IndexSystem::operator()(const int*)> Error. Not yet initialized.\n");
-    exit(0);
+    exit(1);
   }
   int ans = 0;
 
@@ -171,7 +171,7 @@ int IndexSystem::operator()(const int* x) const {
       printf("IndexSystem::id> ERROR. (%s)\n", LBL.c_str());
       printf("  The %d th argument (= %d) exceeds the bound (= %d)\n", i + 1,
              x[i], L[i] - 1);
-      exit(0);
+      exit(1);
     };
 #endif
     ans *= L[i];
@@ -184,7 +184,7 @@ int IndexSystem::operator()(std::vector<int> const& x) const {
   if (!initialized()) {
     printf(
         "IndexSystem::operator()(const int*)> Error. Not yet initialized.\n");
-    exit(0);
+    exit(1);
   }
   int ans = 0;
 
@@ -194,7 +194,7 @@ int IndexSystem::operator()(std::vector<int> const& x) const {
       printf("IndexSystem::id> ERROR. (%s)\n", LBL.c_str());
       printf("  The %d th argument (= %d) exceeds the bound (= %d)\n", i + 1,
              x[i], L[i] - 1);
-      exit(0);
+      exit(1);
     };
 #endif
     ans *= L[i];
@@ -206,7 +206,7 @@ int IndexSystem::operator()(std::vector<int> const& x) const {
 int IndexSystem::operator()(const int M, va_list& ap) const {
   if (!initialized()) {
     printf("IndexSystem::operator()> Error. Not yet initialized.\n");
-    exit(0);
+    exit(1);
   }
   int x[D];
   x[0] = M;
@@ -217,7 +217,7 @@ int IndexSystem::operator()(const int M, va_list& ap) const {
 int IndexSystem::operator()(const int M, ...) const {
   if (!initialized()) {
     printf("IndexSystem::operator()> Error. Not yet initialized.\n");
-    exit(0);
+    exit(1);
   }
   va_list ap;
   va_start(ap, M);
@@ -296,7 +296,7 @@ void Array<C>::init(va_list& ap) {
   if (N == 0) {
     printf("Array::init> Error.\n");
     printf("   ... tried to create an array with size 0.\n");
-    exit(0);
+    exit(1);
   }
   if (l == ARRAY::EOL) {
     for (int j = i; j < D; j++) {
@@ -386,7 +386,7 @@ C& Array<C>::operator[](const int i) {
   if (i < 0 || i >= size()) {
     printf("Array::operator[]> Error in array \"%s\".\n", LBL.c_str());
     printf("  The index (=%d) is out of the bounds [0,%d).\n", i, size());
-    exit(0);
+    exit(1);
   }
 #endif
   return val[i];
@@ -398,7 +398,7 @@ const C& Array<C>::operator[](const int i) const {
   if (i < 0 || i >= size()) {
     printf("Array::operator[]> Error in array \"%s\".\n", LBL.c_str());
     printf("  The index (=%d) is out of the bounds [0,%d).\n", i, size());
-    exit(0);
+    exit(1);
   }
 #endif
   return val[i];
@@ -411,7 +411,7 @@ C& Array<C>::operator()(int* x) {
   if (id < 0 || id > size()) {
     printf("Array::operator()> Error.\n");
     printf("  Out of bounds.\n");
-    exit(0);
+    exit(1);
   }
 #endif
   return val[id];
@@ -424,7 +424,7 @@ const C& Array<C>::operator()(int* x) const {
   if (id < 0 || id > size()) {
     printf("Array::operator()> Error.\n");
     printf("  Out of bounds.\n");
-    exit(0);
+    exit(1);
   }
 #endif
   return val[id];
@@ -437,7 +437,7 @@ C& Array<C>::operator()(std::vector<int> const& x) {
   if (id < 0 || id > size()) {
     printf("Array::operator()> Error.\n");
     printf("  Out of bounds.\n");
-    exit(0);
+    exit(1);
   }
 #endif
   return val[id];
@@ -450,7 +450,7 @@ const C& Array<C>::operator()(std::vector<int> const& x) const {
   if (id < 0 || id > size()) {
     printf("Array::operator()> Error.\n");
     printf("  Out of bounds.\n");
-    exit(0);
+    exit(1);
   }
 #endif
   return val[id];

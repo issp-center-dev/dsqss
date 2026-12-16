@@ -220,7 +220,7 @@ class info:
                 str(self.prm.info_dict["nfield"]),
             ]
             print("\n " + " ".join(cmd))
-            subprocess.call(cmd)
+            subprocess.check_call(cmd)
         else:
             ERROR("pmwa_pre treats only PMWA.")
 

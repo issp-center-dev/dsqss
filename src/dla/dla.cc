@@ -284,8 +284,8 @@ void Simulation::Set(int ntherm, int nmcs) {
     if (P.SIMTIME > 0) {
       if (simtime_exceeded()) {
         IMCS = 0;
-        save();
-        end_job();
+        const bool saved = save();
+        end_job(saved ? 0 : 1);
       }
       isChainjob = false;
     }
@@ -305,8 +305,8 @@ void Simulation::Set(int ntherm, int nmcs) {
   for (IMCS = IMCSstart; IMCS < nmcs; IMCS++) {
     if (P.SIMTIME > 0.0) {
       if (simtime_exceeded()) {
-        save();
-        end_job();
+        const bool saved = save();
+        end_job(saved ? 0 : 1);
       }
     }
     calctimer.reset_timer();
@@ -432,7 +432,7 @@ double Simulation::MoveHead(bool thermalized) {
     fprintf(FERR, "\nMoveHead> ### Error.\n");
     fprintf(FERR, " ... Hasn't come back to the origin.\n");
     // dump();
-    exit(0);
+    exit(1);
   }
 #endif
 
@@ -929,6 +929,6 @@ void Simulation::Check() {
   if (ERROR) {
     printf("DETECT ERROR\n");
     dump();
-    exit(0);
+    exit(1);
   }
 }

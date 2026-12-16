@@ -48,6 +48,18 @@ class Test_PMWA_RESTART(unittest.TestCase):
         finally:
             os.chdir(self.cwd)
 
+    def test_pmwa_broken_lattice_file_is_reported_by_exit_status(self):
+        os.chdir(self.cwd + self.path_to_test)
+        try:
+            with open("lattice.broken.xml", "w") as f:
+                f.write("<LATTICE>\n<Dimension> 1 </Dimension>\n</LATTICE>\n")
+            self.write_param(
+                "param.broken.in", latfile="lattice.broken.xml", outfile="broken.log"
+            )
+            self.assertNotEqual(0, os.system(self.path_to_exe + " param.broken.in"))
+        finally:
+            os.chdir(self.cwd)
+
 
 class Test_PMWA_ANNEAL(unittest.TestCase):
     def setUp(self):
