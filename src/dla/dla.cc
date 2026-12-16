@@ -651,8 +651,7 @@ double Simulation::UP_ONESTEP(bool thermalized) {
   if (thermalized) {
     const int head_site = c_Site.id() - 1;
     cf.count(c_time + len, c_time, head_site, tail_site, tail_tau);
-    ck.count((head_site - tail_site + LAT.NSITE) % LAT.NSITE, c_time + len,
-             c_time, tail_tau);
+    ck.count(c_time + len, c_time, head_site, tail_site, tail_tau);
   }
 
   delete[] UI;
@@ -866,8 +865,7 @@ double Simulation::DOWN_ONESTEP(bool thermalized) {
   if (thermalized) {
     const int head_site = c_Site.id() - 1;
     cf.count(c_time, c_time - len, head_site, tail_site, tail_tau);
-    ck.count((head_site - tail_site + LAT.NSITE) % LAT.NSITE, c_time,
-             c_time - len, tail_tau);
+    ck.count(c_time, c_time - len, head_site, tail_site, tail_tau);
   }
 
   delete[] UI;

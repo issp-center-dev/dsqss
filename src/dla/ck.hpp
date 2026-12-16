@@ -50,7 +50,8 @@ class CK {
   void read(const char* filename, int NSITE, double BETA);
   void setinit();
   void reset();
-  void count(int s, double tT, double bT, double tail_tau);
+  void count(double tT, double bT, int head_site, int tail_site,
+             double tail_tau);
   void accumulate(int NCYC, double sgn);
   void setsummary();
   void summary();
@@ -137,7 +138,8 @@ inline void CK::summary() {
     for (int itau = 0; itau < Ntau; itau++) PHY[i][itau].average();
 }
 
-void CK::count(int s, double tT, double bT, double tail_tau) {
+void CK::count(double tT, double bT, int head_site, int tail_site,
+               double tail_tau) {
   if (!to_be_calc) {
     return;
   }
@@ -153,19 +155,25 @@ void CK::count(int s, double tT, double bT, double tail_tau) {
   int bTri = bTr / dtau + 1;
   int tTri = tTr / dtau;  // Relative bottom (top) time integer
 
-  if (bTr <= tTr) {
-    for (int ik = 0; ik < NK; ik++) {
+  std::vector<double> const& cosH = wv.COSrk[head_site];
+  std::vector<double> const& sinH = wv.SINrk[head_site];
+  std::vector<double> const& cosT = wv.COSrk[tail_site];
+  std::vector<double> const& sinT = wv.SINrk[tail_site];
+
+  for (int ik = 0; ik < NK; ik++) {
+    // cos(k(r_head - r_tail)); not COSrk[head_site - tail_site], because the
+    // difference of site indices is not a displacement except for chains
+    const double cosHT = cosH[ik] * cosT[ik] + sinH[ik] * sinT[ik];
+    if (bTr <= tTr) {
       for (int ktau = bTri; ktau <= tTri; ktau++) {
-        counterC[ik][ktau % Ntau] += wv.COSrk[s][ik];
+        counterC[ik][ktau % Ntau] += cosHT;
       }
-    }
-  } else {
-    for (int ik = 0; ik < NK; ik++) {
+    } else {
       for (int ktau = 0; ktau <= tTri; ktau++) {
-        counterC[ik][ktau] += wv.COSrk[s][ik];
+        counterC[ik][ktau] += cosHT;
       }
       for (int ktau = bTri; ktau < Ntau; ktau++) {
-        counterC[ik][ktau] += wv.COSrk[s][ik];
+        counterC[ik][ktau] += cosHT;
       }
     }
   }
