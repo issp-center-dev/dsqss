@@ -501,7 +501,7 @@ void Measurement::setsummary() {
       const double b1 = ACC_SMAG[k].B1.mean() * invsign;
       const double b2 = ACC_SMAG[k].B2.mean() * invsign;
       PHY_SMAG[k].A.accumulate(a1);
-      PHY_SMAG[k].B.accumulate(a2);
+      PHY_SMAG[k].B.accumulate(b1);
       PHY_SMAG[k].S.accumulate((a2 - a1 * a1) * V);
       PHY_SMAG[k].X.accumulate((b2 - b1 * b1) * B * V);
     }
