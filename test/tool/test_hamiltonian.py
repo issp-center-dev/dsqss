@@ -1,3 +1,5 @@
+import xml.etree.ElementTree as ET
+
 import pytest
 
 from dsqss.hamiltonian import (
@@ -155,3 +157,15 @@ def test_graphed_ham_nitypes_equals_vertex_count(graphed_ham, chain_lattice):
 def test_graphed_ham_nxmax(graphed_ham):
     # S=1/2 has 2 states → nxmax = 2
     assert graphed_ham.nxmax == 2
+
+
+def _weights(filename):
+    root = ET.parse(filename).getroot()
+    return [float(w.text.split()[-1]) for w in root.iter("Weight")]
+
+
+def test_write_xml_keeps_small_matrix_elements(tmp_path, chain_lattice):
+    ham = XXZ_hamiltonian({"M": 1, "Jz": 4.0e-5, "Jxy": 0.0})
+    filename = tmp_path / "hamiltonian.xml"
+    GraphedHamiltonian(ham, chain_lattice).write_xml(filename)
+    assert 1.0e-5 in _weights(filename)

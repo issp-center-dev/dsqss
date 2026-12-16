@@ -353,7 +353,7 @@ class GraphedHamiltonian(Hamiltonian):
                         f.write("{0} {1} ".format(i, j))
                     if elem[0] != elem[1]:
                         v = abs(v)
-                    f.write("{0:0< 18} ".format(v))
+                    f.write("{0: <18} ".format(v))
                     f.write("</Weight>\n")
 
                 level -= 1

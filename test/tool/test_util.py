@@ -115,3 +115,9 @@ def test_get_as_list_extendto():
 def test_get_as_list_missing_no_default_raises():
     with pytest.raises(KeyError):
         get_as_list({}, "a")
+
+
+@pytest.mark.parametrize("value", [1e-05, -2.5e-07, 1e16, 1.5e300, 0.1, 1.0, 0.0])
+def test_tagged_float_is_read_back_as_the_same_value(value):
+    words = tagged("X", value).split()
+    assert float(words[1]) == value
