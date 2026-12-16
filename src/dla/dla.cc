@@ -101,6 +101,10 @@ Simulation::Simulation(Parameter& P0)
       ck(P, LAT, ALG, WV) {
   AutoDebugDump("Simulation::Simulation");
 
+  if (I_PROC == 0) {
+    P.check_outputfiles();
+  }
+
   LAT.setBeta(P.BETA);
 
   reset_counters();

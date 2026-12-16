@@ -60,6 +60,21 @@ def test_broken_input_file_is_reported_by_exit_status():
     assert status != 0
 
 
+def test_unwritable_output_file_is_reported_before_simulation():
+    for key in ("outfile", "sfoutfile", "cfoutfile", "ckoutfile"):
+        inp = prepare("unwritable")
+        with open("res_unwritable.dat", "w") as f:
+            f.write("previous result\n")
+        replace_parameter(inp, key, "no_such_directory/out.dat")
+        status, out = run(inp)
+        assert status == 1, (key, status)
+        assert "no_such_directory/out.dat" in out, key
+        assert STARTED not in out, key
+        # the results of the previous run are kept
+        with open("res_unwritable.dat") as f:
+            assert f.read() == "previous result\n", key
+
+
 def test_run_killed_before_first_checkpoint_can_be_rerun():
     name = "killed"
     inp = prepare(name, simtime=1000.0, nset=1000000)
