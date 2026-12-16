@@ -60,6 +60,23 @@ def test_broken_input_file_is_reported_by_exit_status():
     assert status != 0
 
 
+def test_run_killed_before_first_checkpoint_can_be_rerun():
+    name = "killed"
+    inp = prepare(name, simtime=1000.0, nset=1000000)
+    p = sub.Popen([EXE, inp], stdout=sub.PIPE, universal_newlines=True)
+    for line in p.stdout:
+        if STARTED in line:
+            break
+    p.kill()
+    p.communicate()
+
+    # do not clean up here: the files left by the killed run matter
+    replace_parameter(inp, "nset", 2)
+    status, _ = run(inp)
+    assert status == 0
+    assert os.path.exists("res_killed.dat")
+
+
 def test_finished_run_is_not_repeated():
     inp = prepare("finished", simtime=1000.0)
     assert run(inp)[0] == 0

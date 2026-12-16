@@ -36,11 +36,9 @@ void Simulation::BinaryIO() {
 
   if (!cjobin) {
     cjobin.close();
+    // A checkpoint file is not created until the first save(): an empty one
+    // left by a killed job could not be distinguished from a finished job.
     isChainjob = false;
-    isEnd = true;  // isEnd becomes "false" after setNCYC fuction;
-    cjobout.open(CJOBFILE.c_str(), std::ios::out | std::ios::binary);
-    Serialize::save(cjobout, isEnd);
-    cjobout.close();
   } else {
     isChainjob = true;
     load();
@@ -188,9 +186,8 @@ void Simulation::load() {
 
   load(cjobin, isEnd);
   if (isEnd) {
-    std::cout << "This simulation has been finished or suspended before "
-                 "setting Ncycle"
-              << std::endl;
+    std::cout << "This simulation has been finished. Remove " << CJOBFILE
+              << " to run it again." << std::endl;
     cjobin.close();
     end_cjob();
   }
