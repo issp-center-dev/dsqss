@@ -11,6 +11,7 @@ from dsqss.hamiltonian import (
     Hamiltonian,
     GraphedHamiltonian,
 )
+from dsqss.lattice import Lattice
 from dsqss.xxz import XXZ_hamiltonian
 
 
@@ -169,3 +170,32 @@ def test_write_xml_keeps_small_matrix_elements(tmp_path, chain_lattice):
     filename = tmp_path / "hamiltonian.xml"
     GraphedHamiltonian(ham, chain_lattice).write_xml(filename)
     assert 1.0e-5 in _weights(filename)
+
+
+# ---- sites without bonds ----
+
+def _lattice_with_isolated_site():
+    return Lattice(
+        {
+            "parameter": {"name": "isolated", "dim": 1, "L": 1, "basis": [[1.0]]},
+            "unitcell": {
+                "sites": [
+                    {"siteid": i, "type": 0, "coord": [0.25 * i]} for i in range(3)
+                ],
+                "bonds": [
+                    {"type": 0, "source": {"siteid": 0}, "target": {"siteid": 1}}
+                ],
+            },
+        }
+    )
+
+
+def test_field_on_isolated_site_is_rejected():
+    ham = XXZ_hamiltonian({"M": 1, "Jz": 1.0, "Jxy": 1.0, "h": 1.0})
+    with pytest.raises(RuntimeError, match=r"site 2 .*no interaction"):
+        GraphedHamiltonian(ham, _lattice_with_isolated_site())
+
+
+def test_isolated_site_without_field_is_accepted():
+    ham = XXZ_hamiltonian({"M": 1, "Jz": 1.0, "Jxy": 1.0, "h": 0.0})
+    GraphedHamiltonian(ham, _lattice_with_isolated_site())

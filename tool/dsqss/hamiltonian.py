@@ -285,6 +285,16 @@ class GraphedHamiltonian(Hamiltonian):
     def load_lattice(self, lat) -> None:
         if type(lat) == str:
             lat = dsqss.lattice.Lattice(lat)
+        # The site Hamiltonian is distributed over the interactions of the site,
+        # and would be lost silently without them.
+        for site in lat.sites:
+            if site.z == 0 and any(
+                v != 0.0 for v in self.sites[site.stype].elements.values()
+            ):
+                raise RuntimeError(
+                    f"site {site.id} has a site Hamiltonian (e.g., magnetic field) "
+                    "but no interaction: such a site is not supported"
+                )
         self.indeed_interactions = [
             IndeedInteraction(self.sites, self.interactions, v) for v in lat.vertices
         ]
