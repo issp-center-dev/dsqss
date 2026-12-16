@@ -25,6 +25,29 @@ class Test_PMWA_RESTART(unittest.TestCase):
         self.assertIsNot(0, os.system(self.path_to_exe + " param.restart.fail.in"))
         os.chdir(self.cwd)
 
+    def write_param(self, filename, **params):
+        with open("param.in") as f:
+            dict_param = dict(line.split(" = ") for line in f.read().splitlines())
+        dict_param.update(npre=100, ntherm=100, ndcorr=100, nmcs=100)
+        dict_param.update(params)
+        with open(filename, "w") as f:
+            for key, value in dict_param.items():
+                f.write("{0} = {1}\n".format(key, value))
+
+    def test_pmwa_restart_with_many_digits_of_beta(self):
+        os.chdir(self.cwd + self.path_to_test)
+        try:
+            for runtype in (0, 1):
+                self.write_param(
+                    "param.digits.in",
+                    beta="3.3333333333333335",
+                    outfile="digits.log",
+                    runtype=runtype,
+                )
+                self.assertEqual(0, os.system(self.path_to_exe + " param.digits.in"))
+        finally:
+            os.chdir(self.cwd)
+
 
 class Test_PMWA_ANNEAL(unittest.TestCase):
     def setUp(self):
