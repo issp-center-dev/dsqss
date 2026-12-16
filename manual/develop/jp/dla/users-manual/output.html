@@ -253,27 +253,40 @@ R C1t0 = 7.35281032e-02 3.18028565e-04
 <p>実空間表示温度グリーン関数出力ファイルは, 入力パラメータファイルの <code class="docutils literal notranslate"><span class="pre">cfoutfile</span></code> キーワードで指定した名前で出力されます.
 このファイルには温度グリーン関数</p>
 <div class="math notranslate nohighlight">
-\[G(\vec{r}_{ij}, \tau) \equiv \left\langle M_i^+(\tau) M_j^- \right\rangle\]</div>
-<p>が出力されます. 変位 <span class="math notranslate nohighlight">\(\vec{r}_{ij}\)</span> や虚時間 <span class="math notranslate nohighlight">\(\tau\)</span> の値は構造因子と同様に,
+\[G(\vec{r}_{ij}, \tau) \equiv \frac{1}{2} \left[
+\left\langle M_i^+(\tau) M_j^-(0) \right\rangle
++ \left\langle M_j^-(\tau) M_i^+(0) \right\rangle
+\right]\]</div>
+<p>が出力されます. これはグリーン関数 <span class="math notranslate nohighlight">\(\left\langle M_i^+(\tau) M_j^-(0) \right\rangle\)</span> を <span class="math notranslate nohighlight">\(\tau \leftrightarrow \beta - \tau\)</span> について対称化したものです
+(スピン反転対称性がある場合 (例えばゼロ磁場) や, 粒子・正孔対称性がある場合 (例えば二部格子上の half filling のハードコアボソン) には, 二つの項は一致します).
+変位 <span class="math notranslate nohighlight">\(\vec{r}_{ij}\)</span> や虚時間 <span class="math notranslate nohighlight">\(\tau\)</span> の値は構造因子と同様に,
 <code class="docutils literal notranslate"><span class="pre">C&lt;k&gt;t&lt;t&gt;</span></code> という形で物理量名によって区別されます.
 ここで <code class="docutils literal notranslate"><span class="pre">&lt;k&gt;</span></code> は変位XML ファイルの <code class="docutils literal notranslate"><span class="pre">kind</span></code> (<code class="docutils literal notranslate"><span class="pre">R</span></code> タグの第一要素) で指定される変位のインデックスで,
-<code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span></code> は離散化した虚時間のインデックス.</p>
+<code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span></code> は離散化した虚時間のインデックスです. 虚時間は <span class="math notranslate nohighlight">\(\tau = t \beta / N_\tau\)</span> (<span class="math notranslate nohighlight">\(t = 0, 1, \dots, N_\tau - 1\)</span>, <span class="math notranslate nohighlight">\(N_\tau\)</span> は <code class="docutils literal notranslate"><span class="pre">ntau</span></code> で指定) です.</p>
 <p>NOTICE:
 現在のバージョンでは <span class="math notranslate nohighlight">\(S=1/2\)</span> のモデル以外はうまく計算できません.</p>
+<p>NOTICE:
+二部格子上の反強磁性的な非対角相互作用 (<span class="math notranslate nohighlight">\(J_{xy} &lt; 0\)</span> あるいは <span class="math notranslate nohighlight">\(t &lt; 0\)</span>) の場合,
+出力は一方の副格子のスピンを回転して得られる強磁性模型での符号を持ちます.
+すなわち, 異なる副格子を結ぶ変位に対する <span class="math notranslate nohighlight">\(G(\vec{r}_{ij}, \tau)\)</span> の符号は元の模型と逆になります.</p>
 </section>
 <section id="id5">
 <h2><span class="section-number">4.6.5. </span>波数表示温度グリーン関数出力ファイル<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
 <p>波数表示温度グリーン関数出力ファイルは, 入力パラメータファイルの <code class="docutils literal notranslate"><span class="pre">ckoutfile</span></code> キーワードで指定した名前で出力されます.
 このファイルには温度グリーン関数</p>
 <div class="math notranslate nohighlight">
-\[G(\vec{k}, \tau) \equiv \left\langle M^+(\vec{k},  \tau) M^-(-\vec{k}, 0) \right\rangle\]</div>
-<p>が出力されます.
+\[G(\vec{k}, \tau) \equiv \frac{1}{2} \left[
+\left\langle M^+(\vec{k},  \tau) M^-(-\vec{k}, 0) \right\rangle
++ \left\langle M^-(-\vec{k},  \tau) M^+(\vec{k}, 0) \right\rangle
+\right]\]</div>
+<p>が出力されます. これは上の実空間表示温度グリーン関数のフーリエ変換で, 同様に <span class="math notranslate nohighlight">\(\tau \leftrightarrow \beta - \tau\)</span> について対称化されています.
 波数 <span class="math notranslate nohighlight">\(\vec{k}\)</span> や虚時間 <span class="math notranslate nohighlight">\(\tau\)</span> の値は構造因子と同様に,
 <code class="docutils literal notranslate"><span class="pre">C&lt;k&gt;t&lt;t&gt;</span></code> という形で物理量名によって区別されます.
 ここで <code class="docutils literal notranslate"><span class="pre">&lt;k&gt;</span></code> は波数ベクトルXMLファイルの <code class="docutils literal notranslate"><span class="pre">kindex</span></code> (<code class="docutils literal notranslate"><span class="pre">RK</span></code> タグの最終要素) で指定される波数のインデックスで,
-<code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span></code> は離散化した虚時間のインデックス.</p>
+<code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span></code> は離散化した虚時間のインデックスです (<span class="math notranslate nohighlight">\(\tau = t \beta / N_\tau\)</span>, <span class="math notranslate nohighlight">\(t = 0, 1, \dots, N_\tau - 1\)</span>).</p>
 <p>NOTICE:
-現在のバージョンでは <span class="math notranslate nohighlight">\(S=1/2\)</span> のモデル以外はうまく計算できません.</p>
+現在のバージョンでは <span class="math notranslate nohighlight">\(S=1/2\)</span> のモデル以外はうまく計算できません.
+二部格子上の反強磁性相互作用に対する符号についての注意は, ここでも同様に当てはまります.</p>
 </section>
 </section>
 

@@ -254,22 +254,36 @@ and <code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span
 <p>The real space temperature Green’s function is written into a file with the name specified by <code class="docutils literal notranslate"><span class="pre">cfoutfile</span></code> keyword in the input file.
 The real space temperature Green’s function is defined as the following:</p>
 <div class="math notranslate nohighlight">
-\[G(\vec{r}_{ij}, \tau) \equiv \left\langle M_i^+(\tau) M_j^- \right\rangle\]</div>
-<p>Displacement <span class="math notranslate nohighlight">\(\vec{r}_{ij}\)</span> and imaginary time <span class="math notranslate nohighlight">\(\tau\)</span> are specified by the name <code class="docutils literal notranslate"><span class="pre">C&lt;k&gt;t&lt;t&gt;</span></code> as the same way of structure factor,
+\[G(\vec{r}_{ij}, \tau) \equiv \frac{1}{2} \left[
+\left\langle M_i^+(\tau) M_j^-(0) \right\rangle
++ \left\langle M_j^-(\tau) M_i^+(0) \right\rangle
+\right]\]</div>
+<p>that is, the Green’s function <span class="math notranslate nohighlight">\(\left\langle M_i^+(\tau) M_j^-(0) \right\rangle\)</span> symmetrized under <span class="math notranslate nohighlight">\(\tau \leftrightarrow \beta - \tau\)</span>
+(the two terms coincide in the presence of the spin-inversion symmetry, e.g., in zero magnetic field,
+or the particle-hole symmetry, e.g., hard-core bosons at half filling on a bipartite lattice).
+Displacement <span class="math notranslate nohighlight">\(\vec{r}_{ij}\)</span> and imaginary time <span class="math notranslate nohighlight">\(\tau\)</span> are specified by the name <code class="docutils literal notranslate"><span class="pre">C&lt;k&gt;t&lt;t&gt;</span></code> as the same way of structure factor,
 where <code class="docutils literal notranslate"><span class="pre">&lt;k&gt;</span></code> is an index of the displacement specified by <code class="docutils literal notranslate"><span class="pre">kind</span></code> (the first element of each <code class="docutils literal notranslate"><span class="pre">R</span></code> tag) in the relative coordinate XML file,
-and <code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span></code> is an index of the discretized imaginary time.</p>
+and <code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span></code> is an index of the discretized imaginary time, <span class="math notranslate nohighlight">\(\tau = t \beta / N_\tau\)</span> with <span class="math notranslate nohighlight">\(t = 0, 1, \dots, N_\tau - 1\)</span> and <span class="math notranslate nohighlight">\(N_\tau\)</span> given by <code class="docutils literal notranslate"><span class="pre">ntau</span></code>.</p>
 <p>NOTE: The current version, this works only for <span class="math notranslate nohighlight">\(S=1/2\)</span> model.</p>
+<p>NOTE: For an antiferromagnetic off-diagonal coupling (<span class="math notranslate nohighlight">\(J_{xy} &lt; 0\)</span>, or <span class="math notranslate nohighlight">\(t &lt; 0\)</span>) on a bipartite lattice,
+the output has the sign of the ferromagnetic model obtained by rotating the spins on one sublattice;
+<span class="math notranslate nohighlight">\(G(\vec{r}_{ij}, \tau)\)</span> for a displacement connecting the two sublattices has the opposite sign to that of the original model.</p>
 </section>
 <section id="momentum-space-temperature-green-s-function-output">
 <h2><span class="section-number">4.6.5. </span>Momentum space temperature Green’s function output<a class="headerlink" href="#momentum-space-temperature-green-s-function-output" title="Link to this heading">¶</a></h2>
 <p>The momentum space temperature Green’s function is written into a file with the name specified by <code class="docutils literal notranslate"><span class="pre">ckoutfile</span></code> keyword in the input file.
 The momentum space temperature Green’s function is defined as the following:</p>
 <div class="math notranslate nohighlight">
-\[G(\vec{k}, \tau) \equiv \left\langle M^+(\vec{k},  \tau) M^-(-\vec{k}, 0) \right\rangle\]</div>
-<p>Wave vector <span class="math notranslate nohighlight">\(\vec{r}_{ij}\)</span> and imaginary time <span class="math notranslate nohighlight">\(\tau\)</span> are specified by the name <code class="docutils literal notranslate"><span class="pre">C&lt;k&gt;t&lt;t&gt;</span></code> as the same way of structure factor,
-where <code class="docutils literal notranslate"><span class="pre">&lt;k&gt;</span></code> is an index of the displacement specified by <code class="docutils literal notranslate"><span class="pre">kind</span></code> (the last element of each <code class="docutils literal notranslate"><span class="pre">RK</span></code> tag) in the wavevector XML file,
-and <code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span></code> is an index of the discretized imaginary time.</p>
-<p>NOTE: The current version, this works only for <span class="math notranslate nohighlight">\(S=1/2\)</span> model.</p>
+\[G(\vec{k}, \tau) \equiv \frac{1}{2} \left[
+\left\langle M^+(\vec{k},  \tau) M^-(-\vec{k}, 0) \right\rangle
++ \left\langle M^-(-\vec{k},  \tau) M^+(\vec{k}, 0) \right\rangle
+\right]\]</div>
+<p>that is, the Fourier transform of the real space temperature Green’s function above, symmetrized under <span class="math notranslate nohighlight">\(\tau \leftrightarrow \beta - \tau\)</span> in the same way.
+Wave vector <span class="math notranslate nohighlight">\(\vec{k}\)</span> and imaginary time <span class="math notranslate nohighlight">\(\tau\)</span> are specified by the name <code class="docutils literal notranslate"><span class="pre">C&lt;k&gt;t&lt;t&gt;</span></code> as the same way of structure factor,
+where <code class="docutils literal notranslate"><span class="pre">&lt;k&gt;</span></code> is an index of the wave vector specified by <code class="docutils literal notranslate"><span class="pre">kindex</span></code> (the last element of each <code class="docutils literal notranslate"><span class="pre">RK</span></code> tag) in the wavevector XML file,
+and <code class="docutils literal notranslate"><span class="pre">&lt;t&gt;</span></code> is an index of the discretized imaginary time, <span class="math notranslate nohighlight">\(\tau = t \beta / N_\tau\)</span> with <span class="math notranslate nohighlight">\(t = 0, 1, \dots, N_\tau - 1\)</span>.</p>
+<p>NOTE: The current version, this works only for <span class="math notranslate nohighlight">\(S=1/2\)</span> model.
+The remark on the sign for antiferromagnetic couplings on bipartite lattices applies here as well.</p>
 </section>
 </section>
 
