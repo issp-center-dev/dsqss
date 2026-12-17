@@ -1,3 +1,4 @@
+import itertools
 import sys
 import pytest
 import numpy as np
@@ -129,6 +130,14 @@ def test_reversible_suwa_todo_detailed_balance():
 def test_kernel_preserves_stationary_distribution(kernel, weights):
     # p is the equilibrium distribution; a valid transition kernel must
     # leave it invariant: p @ W == p
+    W = kernel(weights)
+    p = np.array(weights) / sum(weights)
+    np.testing.assert_allclose(p @ W, p, atol=1e-10)
+
+
+@pytest.mark.parametrize("kernel", [suwa_todo, reversible_suwa_todo])
+@pytest.mark.parametrize("weights", list(itertools.permutations([0.1, 1.0, 1.1, 1.5])))
+def test_stationary_distribution_for_any_order_of_weights(kernel, weights):
     W = kernel(weights)
     p = np.array(weights) / sum(weights)
     np.testing.assert_allclose(p @ W, p, atol=1e-10)

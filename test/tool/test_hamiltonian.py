@@ -1,3 +1,5 @@
+import xml.etree.ElementTree as ET
+
 import pytest
 
 from dsqss.hamiltonian import (
@@ -9,6 +11,7 @@ from dsqss.hamiltonian import (
     Hamiltonian,
     GraphedHamiltonian,
 )
+from dsqss.lattice import Lattice
 from dsqss.xxz import XXZ_hamiltonian
 
 
@@ -155,3 +158,51 @@ def test_graphed_ham_nitypes_equals_vertex_count(graphed_ham, chain_lattice):
 def test_graphed_ham_nxmax(graphed_ham):
     # S=1/2 has 2 states → nxmax = 2
     assert graphed_ham.nxmax == 2
+
+
+def _weights(filename):
+    root = ET.parse(filename).getroot()
+    return [float(w.text.split()[-1]) for w in root.iter("Weight")]
+
+
+def test_write_xml_keeps_small_matrix_elements(tmp_path, chain_lattice):
+    ham = XXZ_hamiltonian({"M": 1, "Jz": 4.0e-5, "Jxy": 0.0})
+    filename = tmp_path / "hamiltonian.xml"
+    GraphedHamiltonian(ham, chain_lattice).write_xml(filename)
+    assert 1.0e-5 in _weights(filename)
+
+
+# ---- sites without bonds ----
+
+def _lattice_with_isolated_site():
+    return Lattice(
+        {
+            "parameter": {"name": "isolated", "dim": 1, "L": 1, "basis": [[1.0]]},
+            "unitcell": {
+                "sites": [
+                    {"siteid": i, "type": 0, "coord": [0.25 * i]} for i in range(3)
+                ],
+                "bonds": [
+                    {"type": 0, "source": {"siteid": 0}, "target": {"siteid": 1}}
+                ],
+            },
+        }
+    )
+
+
+def test_field_on_isolated_site_is_rejected():
+    ham = XXZ_hamiltonian({"M": 1, "Jz": 1.0, "Jxy": 1.0, "h": 1.0})
+    with pytest.raises(RuntimeError, match=r"site 2 .*no interaction"):
+        GraphedHamiltonian(ham, _lattice_with_isolated_site())
+
+
+def test_constant_site_term_on_isolated_site_is_rejected_by_name():
+    # D (S^z)^2 is a constant for S=1/2
+    ham = XXZ_hamiltonian({"M": 1, "Jz": 1.0, "Jxy": 1.0, "h": 0.0, "D": 1.0})
+    with pytest.raises(RuntimeError, match=r"site 2 .*constant"):
+        GraphedHamiltonian(ham, _lattice_with_isolated_site())
+
+
+def test_isolated_site_without_field_is_accepted():
+    ham = XXZ_hamiltonian({"M": 1, "Jz": 1.0, "Jxy": 1.0, "h": 0.0})
+    GraphedHamiltonian(ham, _lattice_with_isolated_site())

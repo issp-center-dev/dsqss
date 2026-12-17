@@ -103,7 +103,7 @@ class AlgSite:
             f.write(indent * level + tagged("NumberOfChannels", len(ic.channels)))
             for c in ic.channels:
                 f.write(indent * level + "<Channel>")
-                f.write(" {0} {1} {2:0< 18}".format(c.outleg, c.state, c.prob))
+                f.write(" {0} {1} {2: <18}".format(c.outleg, c.state, c.prob))
                 f.write(" </Channel>\n")
             level -= 1
             f.write(indent * level + "</InitialConfiguration>\n")
