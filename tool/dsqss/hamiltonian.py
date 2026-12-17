@@ -292,8 +292,9 @@ class GraphedHamiltonian(Hamiltonian):
                 v != 0.0 for v in self.sites[site.stype].elements.values()
             ):
                 raise RuntimeError(
-                    f"site {site.id} has a site Hamiltonian (e.g., magnetic field) "
-                    "but no interaction: such a site is not supported"
+                    f"site {site.id} has a site Hamiltonian (e.g., magnetic field "
+                    "or a constant term) but no interaction: "
+                    "such a site is not supported"
                 )
         self.indeed_interactions = [
             IndeedInteraction(self.sites, self.interactions, v) for v in lat.vertices

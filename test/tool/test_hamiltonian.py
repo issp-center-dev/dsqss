@@ -196,6 +196,13 @@ def test_field_on_isolated_site_is_rejected():
         GraphedHamiltonian(ham, _lattice_with_isolated_site())
 
 
+def test_constant_site_term_on_isolated_site_is_rejected_by_name():
+    # D (S^z)^2 is a constant for S=1/2
+    ham = XXZ_hamiltonian({"M": 1, "Jz": 1.0, "Jxy": 1.0, "h": 0.0, "D": 1.0})
+    with pytest.raises(RuntimeError, match=r"site 2 .*constant"):
+        GraphedHamiltonian(ham, _lattice_with_isolated_site())
+
+
 def test_isolated_site_without_field_is_accepted():
     ham = XXZ_hamiltonian({"M": 1, "Jz": 1.0, "Jxy": 1.0, "h": 0.0})
     GraphedHamiltonian(ham, _lattice_with_isolated_site())
