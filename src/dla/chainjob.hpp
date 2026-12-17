@@ -36,18 +36,16 @@ void Simulation::BinaryIO() {
 
   if (!cjobin) {
     cjobin.close();
+    // A checkpoint file is not created until the first save(): an empty one
+    // left by a killed job could not be distinguished from a finished job.
     isChainjob = false;
-    isEnd = true;  // isEnd becomes "false" after setNCYC fuction;
-    cjobout.open(CJOBFILE.c_str(), std::ios::out | std::ios::binary);
-    Serialize::save(cjobout, isEnd);
-    cjobout.close();
   } else {
     isChainjob = true;
     load();
   }
 }
 
-void Simulation::save() {
+bool Simulation::save() {
   using Serialize::save;
   // Write to a temporary file and rename over the previous checkpoint
   // only after a successful write, so that a crash during save() cannot
@@ -88,7 +86,7 @@ void Simulation::save() {
   }
   if ((NSEG_) != NSEG_count) {
     std::cout << "ERROR: We can't keep all segments." << std::endl;
-    end_job();
+    std::exit(1);
   }
 
   // -1 means warm's tail
@@ -120,7 +118,7 @@ void Simulation::save() {
   }
   if ((NVER_) != NVER_count) {
     std::cout << "ERROR: We can't keep all vertices." << std::endl;
-    end_job();
+    std::exit(1);
   }
 
   int NVER_term = LAT.NSITE;
@@ -146,7 +144,7 @@ void Simulation::save() {
   }  // terminal vertices
   if (NVER_term != NVER_count) {
     std::cout << "ERROR: We can't keep all vertices." << std::endl;
-    end_job();
+    std::exit(1);
   }
 
   int NVER_used = TheVertexPool.number_of_used_elements();
@@ -165,13 +163,15 @@ void Simulation::save() {
               << "; keeping the previous checkpoint." << std::endl;
     cjobout.close();
     std::remove(tmpfile.c_str());
-    return;
+    return false;
   }
   cjobout.close();
   if (std::rename(tmpfile.c_str(), CJOBFILE.c_str()) != 0) {
     std::cout << "ERROR: failed to replace checkpoint file " << CJOBFILE
               << std::endl;
+    return false;
   }
+  return true;
 }
 
 void Simulation::load() {
@@ -186,9 +186,8 @@ void Simulation::load() {
 
   load(cjobin, isEnd);
   if (isEnd) {
-    std::cout << "This simulation has been finished or suspended before "
-                 "setting Ncycle"
-              << std::endl;
+    std::cout << "This simulation has been finished. Remove " << CJOBFILE
+              << " to run it again." << std::endl;
     cjobin.close();
     end_cjob();
   }
@@ -232,7 +231,7 @@ void Simulation::load() {
   }
   if ((NSEG_) != NSEG_count) {
     std::cout << "ERROR: We can't read all segments." << std::endl;
-    end_job();
+    std::exit(1);
   }
 
   int NVER_ = load<int>(cjobin);
@@ -269,7 +268,7 @@ void Simulation::load() {
         if (sit == oldID_S.end()) {
           std::cout << "ERROR: broken checkpoint (unknown segment ID " << SID_
                     << ")." << std::endl;
-          end_job();
+          std::exit(1);
         }
         V.setS(leg, *(sit->second));
       }
@@ -278,7 +277,7 @@ void Simulation::load() {
   }
   if ((NVER_) != NVER_count) {
     std::cout << "ERROR: We can't read all vertices." << std::endl;
-    end_job();
+    std::exit(1);
   }
 
   int NVER_term = load<int>(cjobin);
@@ -293,7 +292,7 @@ void Simulation::load() {
     if (VPID_ != VTYPE::UNDEF) {
       std::cout << "ERROR: We don't read vertices which should be Terminal."
                 << std::endl;
-      end_job();
+      std::exit(1);
     }
     int NLEG_ = load<int>(cjobin);
     for (int leg = 0; leg < NLEG_; leg++) {
@@ -302,7 +301,7 @@ void Simulation::load() {
       if (sit == oldID_S.end()) {
         std::cout << "ERROR: broken checkpoint (unknown segment ID " << SID_
                   << ")." << std::endl;
-        end_job();
+        std::exit(1);
       }
       V.setS(leg, *(sit->second));
     }
@@ -310,7 +309,7 @@ void Simulation::load() {
   }  // terminal vertices
   if (NVER_term != NVER_count) {
     std::cout << "ERROR: We can't read all terminal vertices." << std::endl;
-    end_job();
+    std::exit(1);
   }
 
   // set Segment._v
@@ -326,7 +325,7 @@ void Simulation::load() {
         std::cout << "ERROR: broken checkpoint (unknown vertex ID "
                   << (vit0 == oldID_V.end() ? VID_0 : VID_1) << ")."
                   << std::endl;
-        end_job();
+        std::exit(1);
       }
       S.BareSegment::setBottom(*(vit0->second));
       S.BareSegment::setTop(*(vit1->second));
@@ -360,14 +359,14 @@ void Simulation::end_cjob() {
   end_job();
 }
 
-void Simulation::end_job() {
+void Simulation::end_job(int status) {
   std::cout << cjob_timer.elapsed() << " seconds have passed." << std::endl;
 
 #ifdef MULTI
   MPI_Barrier(MPI_COMM_WORLD);
   MPI_Finalize();
 #endif
-  exit(0);
+  exit(status);
 }
 
 #endif  // SRC_DLA_CHAINJOB_HPP_

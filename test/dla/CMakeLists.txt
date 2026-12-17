@@ -19,6 +19,12 @@ add_test(NAME "dla/checkpoint"
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/
   )
 
+configure_file(failures.py ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)
+add_test(NAME "dla/failures"
+  COMMAND env PYTHONPATH=${PYTHONPATH} ${PYTHON_EXECUTABLE} failures.py ${CMAKE_BINARY_DIR}/src/dla
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/
+  )
+
 configure_file(staggered_magnetization.py ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)
 add_test(NAME "dla/staggered_magnetization"
   COMMAND env PYTHONPATH=${PYTHONPATH} ${PYTHON_EXECUTABLE} staggered_magnetization.py ${CMAKE_BINARY_DIR}/src/dla

@@ -347,7 +347,7 @@ void Algorithm::initialize() {
         printf("  The sum of probabilities is not equal to 1.\n");
         SP.dump();
         IC.dump();
-        exit(0);
+        exit(1);
       }
       IC.CH[IC.NCH - 1].PROB = 1.0;
     }
@@ -476,7 +476,7 @@ void Algorithm::initialize() {
         printf("  The sum of probabilities is not equal to dRHO.\n");
         VP.dump();
         IC.dump();
-        exit(0);
+        exit(1);
       }
 
       if (IC.NCH != 0) {
@@ -691,7 +691,7 @@ inline int VertexProperty::getSiteType(int out) {
     printf("VertexProperty::getSiteType> Error.\n");
     printf("  The argument (= %d) is out of the bounds.\n", out);
     dump();
-    exit(0);
+    exit(1);
   }
 #endif
   return STYPE[out];
@@ -756,7 +756,7 @@ void VertexInitialConfiguration::initialize(XML::Block& X) {  // <initialconfig>
   if (NLEG == 0) {
     printf("VertexInitialConfiguration::read> Error.\n");
     printf(" ...  NLEG has not been set.\n");
-    exit(0);
+    exit(1);
   }
 
   State = new int[NLEG];
@@ -799,7 +799,7 @@ void VertexInitialConfiguration::initialize() {  // <initialconfig>
   if (NLEG == 0) {
     printf("VertexInitialConfiguration::read> Error.\n");
     printf(" ...  NLEG has not been set.\n");
-    exit(0);
+    exit(1);
   }
 
   State = new int[NLEG];
@@ -822,7 +822,7 @@ inline ScatteringChannel& VertexInitialConfiguration::getScatteringChannel() {
     dump();
     printf("VertexInitialConfiguration::getScatteringChannel> Error.\n");
     printf("  ... ch=%d exceeds the limit.\n", ch);
-    exit(0);
+    exit(1);
   }
   return CH[ch];
 }
@@ -841,7 +841,7 @@ inline ScatteringChannel& VertexInitialConfiguration::getScatteringChannel(
     dump();
     printf("VertexInitialConfiguration::getScatteringChannel> Error.\n");
     printf("  ... ch=%d exceeds the limit.\n", ch);
-    exit(0);
+    exit(1);
   }
   return CH[ch];
 }

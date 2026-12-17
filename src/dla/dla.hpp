@@ -57,7 +57,7 @@ Random RND;
 
 inline void abort(const char* s) {
   printf("%s\n", s);
-  exit(0);
+  exit(1);
 }
 
 #ifdef DEB
@@ -147,9 +147,9 @@ class Simulation {
   std::ifstream cjobin;
   void BinaryIO();
   void load();
-  void save();
+  bool save();  // false if failed
   void end_cjob();
-  void end_job();
+  void end_job(int status = 0);
   bool simtime_exceeded();
 };
 

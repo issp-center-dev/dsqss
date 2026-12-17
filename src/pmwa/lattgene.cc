@@ -177,7 +177,7 @@ int main(int argc, char **argv) {
   std::string filename("lattice.xml");
   if (argc < 3) {
     ShowUsage(exename);
-    exit(0);
+    exit(1);
   }
   if (std::strcmp(argv[1], "-o") == 0) {
     filename = argv[2];
@@ -187,7 +187,7 @@ int main(int argc, char **argv) {
   int NARG = 6;
   if (argc < NARG + 1) {
     ShowUsage(exename);
-    exit(0);
+    exit(1);
   }
   const int D = atoi(argv[1]);
   //  int        L[D] ;
@@ -217,13 +217,13 @@ int main(int argc, char **argv) {
   } else {
     cout << "error: D != number of L[]." << endl;
     ShowUsage(exename);
-    exit(0);
+    exit(1);
   }
 
   for (int i = 0; i < D; i++) {
     if (L[i] % NLD != 0) {
       cout << "error!: L/NLD must be the integer value." << endl;
-      exit(0);
+      exit(1);
     }
   }
 

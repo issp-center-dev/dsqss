@@ -183,14 +183,14 @@ int main(int argc, char **argv) {
   int NARG = 3;
   if (argc < NARG + 1) {
     ShowUsage(argc, argv);
-    exit(0);
+    exit(1);
   }
   int iarg = 1;
   const int D = atoi(argv[iarg]);
   iarg++;
   if (argc != D + 5) {
     ShowUsage(argc, argv);
-    exit(0);
+    exit(1);
   }
 
   int *L = new int[D];

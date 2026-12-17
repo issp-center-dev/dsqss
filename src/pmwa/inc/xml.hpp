@@ -43,7 +43,7 @@ class FileReader {
     top = INS.tellg();
     if (!INS) {
       printf("FILEIO::FILEIO> Error.\n");
-      exit(0);
+      exit(1);
     }
     IL = 0;
   }
@@ -71,7 +71,7 @@ class FileReader {
   std::string &word(int i) {
     if (i < 0 || i >= NW) {
       printf("FileReader::word> Error.\n");
-      exit(0);
+      exit(1);
     }
     return WORD[i];
   }
@@ -196,7 +196,7 @@ inline int Block::getInteger(const int i) {
   if (i < 0 || i >= NV) {
     printf("Block::getInteger> Error.\n");
     printf("  The argument (= %d) is out of the bounds [0,%d).\n", i, NV);
-    exit(0);
+    exit(1);
   }
   cout << "getInteger NV=" << NV << endl;
 #endif
@@ -209,7 +209,7 @@ inline double Block::getDouble(const int i) {
   if (i < 0 || i >= NV) {
     printf("Block::getDouble> Error.\n");
     printf("  The argument (= %d) is out of the bounds [0,%d).\n", i, NV);
-    exit(0);
+    exit(1);
   }
 #endif
   std::string &s = getString(i);
@@ -225,7 +225,7 @@ inline std::string &Block::getString(const int i) {
   if (i < 0 || i >= NV) {
     printf("Block::getString> Error.\n");
     printf("  The argument (= %d) is out of the bounds [0,%d).\n", i, NV);
-    exit(0);
+    exit(1);
   }
 #endif
   return Value[i];

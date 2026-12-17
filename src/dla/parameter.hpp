@@ -1,6 +1,8 @@
 #ifndef SRC_DLA_PARAMETER_HPP_
 #define SRC_DLA_PARAMETER_HPP_
 
+#include <sys/stat.h>
+
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -22,12 +24,46 @@
 
 class Parameter {
  private:
+  static void check_writable(std::string const& filename, const char* key) {
+    // Neither fopen(..., "r") nor stat(): they miss files without read permission
+    // and dangling symbolic links, respectively, which would be removed below.
+    struct stat st;
+    const bool existing = (lstat(filename.c_str(), &st) == 0);
+
+    FILE* f = fopen(filename.c_str(), "a");
+    if (!f) {
+      std::string msg("cannot open ");
+      msg += key;
+      msg += ": ";
+      msg += filename;
+      util::ERROR(msg.c_str());
+    }
+    fclose(f);
+    if (!existing) std::remove(filename.c_str());
+  }
+
  public:
   Parameter(int, char**);
   void dump(FILE*);
   void dump();
+  // Stop if any output file cannot be written, keeping existing files as is.
+  void check_outputfiles() const {
+    check_writable(OUTFILE, "outfile");
+    if (DISPFILE.length() > 0) {
+      check_writable(CFOUTFILE, "cfoutfile");
+    }
+    if (WVFILE.length() > 0) {
+      check_writable(SFOUTFILE, "sfoutfile");
+      check_writable(CKOUTFILE, "ckoutfile");
+    }
+  }
   void openfile() {
     FOUT = fopen(OUTFILE.c_str(), "w");
+    if (!FOUT) {
+      std::string msg("cannot open outfile: ");
+      msg += OUTFILE;
+      util::ERROR(msg.c_str());
+    }
 
     if (DISPFILE.length() > 0) {
       FOUT4CF = fopen(CFOUTFILE.c_str(), "w");

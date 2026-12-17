@@ -1,3 +1,4 @@
+import subprocess
 import types
 from io import StringIO
 
@@ -61,3 +62,12 @@ def test_unknown_solver_rejected(capfd):
 def test_get_solver_name():
     inf = _make_info(PMWA_SPIN_INPUT)
     assert inf.get_solver() == "pmwa_H"
+
+
+def test_failure_of_lattice_generator_is_reported(tmp_path):
+    generator = tmp_path / "lattgene_P"
+    generator.write_text("#!/bin/sh\nexit 1\n")
+    generator.chmod(0o755)
+    args = types.SimpleNamespace(gendir=str(tmp_path), input=StringIO(PMWA_SPIN_INPUT))
+    with pytest.raises(subprocess.CalledProcessError):
+        info(args).make_xml()

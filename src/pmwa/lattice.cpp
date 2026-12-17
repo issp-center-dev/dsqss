@@ -30,7 +30,7 @@ void IndexSystem::init(const int d, const int *l, const std::string &LBL0) {
   if (initialized()) delete[] L;
   if (d == 0) {
     printf("IndexSystem::init> Error. d = 0.\n");
-    exit(0);
+    exit(1);
   }
   INI = true;
   LBL = LBL0;
@@ -44,7 +44,7 @@ void IndexSystem::init(const int d, const int *l, const std::string &LBL0) {
   if (N == 0) {
     printf("IndexSystem::init> Error. N = 0.\n");
     for (int i = 0; i < d; i++) printf("  L[%d] = %d\n", i, L[i]);
-    exit(0);
+    exit(1);
   }
 }
 
@@ -73,7 +73,7 @@ void Array<C>::init(va_list &ap) {
   if (N == 0) {
     printf("Array::init> Error.\n");
     printf("   ... tried to create an array with size 0.\n");
-    exit(0);
+    exit(1);
   }
   if (l == ARRAY::EOL) {
     for (int j = i; j < D; j++) {
@@ -113,7 +113,7 @@ inline Block &Block::getElement(const std::string &name) {
     printf("Block::getElement> Error.\n");
     printf("  Tried to find a subblock '%s',\n", name.c_str());
     printf("  but no such block exists in a block '%s'.\n", getName().c_str());
-    exit(0);
+    exit(1);
   }
 }
 
@@ -176,14 +176,14 @@ inline bool isClosing(const std::string &key) {
 }
 
 inline const std::string getOpeningName(const std::string &key) {
-  if (!isOpening(key)) exit(0);
+  if (!isOpening(key)) exit(1);
   int n = key.length();
   std::string ans = key.substr(1, n - 2);
   return ans;
 }
 
 inline const std::string getClosingName(const std::string &key) {
-  if (!isClosing(key)) exit(0);
+  if (!isClosing(key)) exit(1);
   int n = key.length();
   std::string ans = key.substr(2, n - 3);
   return ans;
@@ -265,7 +265,7 @@ inline bool Block::syntax_error() {
 
 void Block::read() {
   //  printf("Block::read> Pass 1\n");
-  if (syntax_error()) exit(0);
+  if (syntax_error()) exit(1);
 
   if (NV > 0) Value.init("Value", 1, NV);
   if (NB > 0) SubBlock.init("SubBlock", 1, NB);

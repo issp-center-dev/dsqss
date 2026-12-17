@@ -202,7 +202,7 @@ class BareVertex {
     if (_VP == 0) {
       printf("BareVertex::property> Error.\n");
       printf("  Vertex property has not been set.\n");
-      exit(0);
+      exit(1);
     }
 #endif
     return *_VP;
@@ -268,7 +268,7 @@ class Worm {
 #ifdef DEB
     if (x_behind == STATE::UNDEF) {
       printf("Worm::getXBEHIND> Error.\n  x_behind = %d\n", x_behind);
-      exit(0);
+      exit(1);
     }
 #endif
     return x_behind;
@@ -388,7 +388,7 @@ class Interaction : public Ring<Vertex> {
     if (_IP == 0) {
       printf("InteractinProperty::property> Error.\n");
       printf("  The property not defined.\n");
-      exit(0);
+      exit(1);
     }
 #endif
     return *_IP;
@@ -401,7 +401,7 @@ class Interaction : public Ring<Vertex> {
     if (NBODY() == 0) {
       printf("Interaction::setSite> Error.\n");
       printf("  Initialize before using!\n");
-      exit(0);
+      exit(1);
     }
 #endif
     _s[i] = &s;
@@ -576,7 +576,7 @@ inline int BareVertex::which(Segment& s) {
   s.dump();
   printf("in the vertex\n");
   dump();
-  exit(0);
+  exit(1);
 }
 
 //======================================================================
@@ -632,7 +632,7 @@ inline VertexInitialConfiguration& BareVertex::getInitialConfiguration(
     printf(") \n");
     dump();
     P.dump();
-    exit(0);
+    exit(1);
   }
 #endif
   delete[] x;

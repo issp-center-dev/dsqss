@@ -316,6 +316,7 @@ void GraphSpace::Output(std::string const &fname, My_rdm *MR) {
 
   int EVmax = ev.size();
 
+  file << setprecision(17);  // enough to restore double exactly
   file << BetaOrg << endl;
   file << Ncyc;
 
@@ -325,7 +326,6 @@ void GraphSpace::Output(std::string const &fname, My_rdm *MR) {
   }
 
   std::stable_sort(ev.begin(), ev.end(), ascending);
-  file << setprecision(8);
 
   int i = 0;
   while (i < EVmax) {
