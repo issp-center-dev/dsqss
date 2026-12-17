@@ -17,6 +17,7 @@
 #ifndef SRC_DLA_CF_HPP_
 #define SRC_DLA_CF_HPP_
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -161,7 +162,11 @@ void CF::count(double tT, double bT, int head_site, int tail_site,
   tTr += tTr <= 0.0 ? LAT.BETA : 0.0;  // (0,B]
 
   int bTri = bTr / dtau + 1;
-  int tTri = tTr / dtau;
+  // tTr == BETA when the head is at the tail of the worm (tau = 0 on the same
+  // site), where BETA / dtau may be rounded below Ntau
+  int tTri = (tTr >= LAT.BETA)
+                 ? Ntau
+                 : std::min(Ntau - 1, static_cast<int>(tTr / dtau));
 
   if (bTr <= tTr) {
     for (int ktau = bTri; ktau <= tTri; ktau++) {

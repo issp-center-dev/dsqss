@@ -17,6 +17,7 @@
 #ifndef SRC_DLA_CK_HPP_
 #define SRC_DLA_CK_HPP_
 
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -153,7 +154,11 @@ void CK::count(double tT, double bT, int head_site, int tail_site,
   bTr += bTr < 0.0 ? LAT.BETA : 0.0;   // [0,BETA)
   tTr += tTr <= 0.0 ? LAT.BETA : 0.0;  // (0,BETA]
   int bTri = bTr / dtau + 1;
-  int tTri = tTr / dtau;  // Relative bottom (top) time integer
+  // tTr == BETA when the head is at the tail of the worm (tau = 0 on the same
+  // site), where BETA / dtau may be rounded below Ntau
+  int tTri = (tTr >= LAT.BETA)
+                 ? Ntau
+                 : std::min(Ntau - 1, static_cast<int>(tTr / dtau));
 
   std::vector<double> const& cosH = wv.COSrk[head_site];
   std::vector<double> const& sinH = wv.SINrk[head_site];
