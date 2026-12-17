@@ -51,7 +51,7 @@ The first character stands for the meaning of the line.</p>
 </dd>
 </dl>
 <p>The following one is a result of an antiferromagnetic Heisenberg chain.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>C This is DSQSS ver.v2.0.0
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>C This is DSQSS ver.2.1.0
 
 I N_PROC = 1
 P D       =            1
@@ -63,8 +63,8 @@ P NTHERM  =         1000
 P NDECOR  =         1000
 P NMCS    =         1000
 P SEED    =    198212240
-P NSEGMAX =        10000
-P NVERMAX =        10000
+P NSEGMAX =       100000
+P NVERMAX =       100000
 P BETA    = 10.000000000000
 P NTAU    =           10
 P NCYC    =            7
@@ -78,32 +78,32 @@ P SFOUTFILE  = sf.dat
 P CKOUTFILE  = ck.dat
 P SIMULATIONTIME   =     0.000000
 R sign = 1.00000000e+00 0.00000000e+00
-R anv = 3.03805000e+00 1.25395375e-02
-R ene = -4.55991910e-01 1.20267537e-03
-R spe = -1.76672204e-02 4.09064489e-02
-R som = -1.76672204e-01 4.09064489e-01
-R len = 1.20014021e+01 4.78403202e-02
-R xmx = 3.00035053e-01 1.19600800e-03
-R amzu = -2.00000000e-04 1.08972474e-04
-R bmzu = -2.00000000e-04 1.08972474e-04
-R smzu = 1.32382500e-03 1.40792745e-04
-R xmzu = 1.32382500e-02 1.40792745e-03
-R ds1 = -1.32954309e-03 7.87178338e-04
-R wi2 = 2.31040000e+01 3.83762890e-01
-R rhos = 1.44400000e-01 2.39851806e-03
+R anv = 3.03330000e+00 7.34192678e-03
+R ene = -4.54983641e-01 6.65891696e-04
+R spe = 9.16278799e-02 5.89011056e-02
+R som = 9.16278799e-01 5.89011056e-01
+R len = 1.19354915e+01 6.63265367e-02
+R xmx = 2.98387287e-01 1.65816342e-03
+R amzu = -7.50000000e-05 1.40929454e-04
+R bmzu = -7.50000000e-05 1.40929454e-04
+R smzu = 1.37352500e-03 8.73190685e-05
+R xmzu = 1.37352500e-02 8.73190685e-04
+R ds1 = -4.33281718e-04 1.43607247e-03
+R wi2 = 2.29760000e+01 2.58300772e-01
+R rhos = 1.43600000e-01 1.61437983e-03
 R rhof = inf nan
-R comp = 2.43165481e+35 1.71412709e+35
-R amzs0 = -2.00000000e-04 1.08972474e-04
-R bmzs0 = 1.65625000e-04 1.76161818e-05
-R smzs0 = 1.32382500e-03 1.40792745e-04
-R xmzs0 = 1.32382500e-02 1.40792745e-03
-R amzs1 = -9.25000000e-04 4.02247160e-03
-R bmzs1 = 1.09209375e-01 1.12051866e-03
-R smzs1 = 8.72503175e-01 8.93939492e-03
-R xmzs1 = 3.00500011e+00 2.99056535e-02
-R time = 1.03679300e-07 1.22794234e-09
-I [the maximum number of segments]          = 123
-I [the maximum number of vertices]          = 66
+R comp = 5.77512028e+37 5.76856464e+37
+R amzs0 = -7.50000000e-05 1.40929454e-04
+R bmzs0 = -7.50000000e-05 1.40929454e-04
+R smzs0 = 1.37352500e-03 8.73190685e-05
+R xmzs0 = 1.37352500e-02 8.73190685e-04
+R amzs1 = 3.40000000e-03 2.26060771e-03
+R bmzs1 = 2.45518452e-03 1.58667530e-03
+R smzs1 = 8.48464575e-01 1.05158091e-02
+R xmzs1 = 3.00467635e+00 3.80417273e-02
+R time = 2.45933000e-05 1.94922495e-07
+I [the maximum number of segments]          = 109
+I [the maximum number of vertices]          = 59
 I [the maximum number of reg. vertex info.] = 3
 </pre></div>
 </div>
@@ -203,7 +203,7 @@ N_s \left[ \left\langle (m^z)^2\right\rangle
 <span class="math notranslate nohighlight">\(\displaystyle m_K^z \equiv \frac{1}{N_s} \sum_i^{N_s} M_i^z \cos\left( \vec{k}\cdot\vec{r_i} \right)\)</span> .</p>
 <p><span class="math notranslate nohighlight">\(K\)</span> is an index of wavevector <span class="math notranslate nohighlight">\(k\)</span> specified in the wavevector XML file.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">bmzu</span></code></dt><dd><p>The “magnetization” (“staggered”, average over <span class="math notranslate nohighlight">\(\tau\)</span>).
+<dt><code class="docutils literal notranslate"><span class="pre">bmzsK</span></code></dt><dd><p>The “magnetization” (“staggered”, average over <span class="math notranslate nohighlight">\(\tau\)</span>).
 <span class="math notranslate nohighlight">\(\left\langle \tilde{m}_K^z \right\rangle\)</span> .</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">smzs</span></code></dt><dd><p>The structure factor (“staggered”).</p>
