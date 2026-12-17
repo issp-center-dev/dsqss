@@ -75,6 +75,34 @@ def test_unwritable_output_file_is_reported_before_simulation():
             assert f.read() == "previous result\n", key
 
 
+def test_write_only_output_file_is_kept_when_run_stops_early():
+    inp = prepare("write_only")
+    with open("res_write_only.dat", "w") as f:
+        f.write("previous result\n")
+    os.chmod("res_write_only.dat", 0o200)
+    # checked after outfile
+    replace_parameter(inp, "ckoutfile", "no_such_directory/out.dat")
+    status, _ = run(inp)
+    assert status == 1
+    assert os.path.exists("res_write_only.dat")
+    os.chmod("res_write_only.dat", 0o600)
+    with open("res_write_only.dat") as f:
+        assert f.read() == "previous result\n"
+
+
+def test_dangling_link_of_output_file_is_kept_when_run_stops_early():
+    inp = prepare("link")
+    target = "target_of_link.dat"
+    if os.path.lexists(target):
+        os.remove(target)
+    os.symlink(target, "res_link.dat")
+    # checked after outfile
+    replace_parameter(inp, "ckoutfile", "no_such_directory/out.dat")
+    status, _ = run(inp)
+    assert status == 1
+    assert os.path.islink("res_link.dat")
+
+
 def test_run_killed_before_first_checkpoint_can_be_rerun():
     name = "killed"
     inp = prepare(name, simtime=1000.0, nset=1000000)

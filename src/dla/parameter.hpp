@@ -1,6 +1,8 @@
 #ifndef SRC_DLA_PARAMETER_HPP_
 #define SRC_DLA_PARAMETER_HPP_
 
+#include <sys/stat.h>
+
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -23,8 +25,10 @@
 class Parameter {
  private:
   static void check_writable(std::string const& filename, const char* key) {
-    FILE* existing = fopen(filename.c_str(), "r");
-    if (existing) fclose(existing);
+    // Neither fopen(..., "r") nor stat(): they miss files without read permission
+    // and dangling symbolic links, respectively, which would be removed below.
+    struct stat st;
+    const bool existing = (lstat(filename.c_str(), &st) == 0);
 
     FILE* f = fopen(filename.c_str(), "a");
     if (!f) {
