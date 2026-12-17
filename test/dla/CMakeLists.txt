@@ -25,6 +25,18 @@ add_test(NAME "dla/staggered_magnetization"
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/
   )
 
+configure_file(greens_function.py ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)
+add_test(NAME "dla/greens_function"
+  COMMAND env PYTHONPATH=${PYTHONPATH} ${PYTHON_EXECUTABLE} greens_function.py ${CMAKE_BINARY_DIR}/src/dla
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/
+  )
+
+configure_file(onsite_greens_function.py ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)
+add_test(NAME "dla/onsite_greens_function"
+  COMMAND env PYTHONPATH=${PYTHONPATH} ${PYTHON_EXECUTABLE} onsite_greens_function.py ${CMAKE_BINARY_DIR}/src/dla
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/
+  )
+
 # "v2.1.0 (7b79e710)" or "v2.1.0 (7b79e710-dirty)";
 # the hash is of the commit at the build
 set(hex "[0-9a-f]")
