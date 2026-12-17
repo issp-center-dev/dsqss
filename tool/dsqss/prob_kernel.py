@@ -145,7 +145,7 @@ def reversible_suwa_todo(weights: Sequence[float], cutoff: float = 1e-10) -> np.
         for i in range(2, N):
             ii = indices[i]
             v = w3 * ws[ii]
-            rst_swap(0, ii, v, W)
+            rst_swap(indices[0], ii, v, W)
         for j in range(N - 1, 0, -1):
             jj = indices[j]
             v = W[jj, jj] / j

@@ -534,6 +534,7 @@ double Simulation::UP_ONESTEP(bool thermalized) {
   double near_tau = 0.0;
   double try_tau = 0.0;
   int out, xout;
+  bool at_next_vertex = false;
 
   while (true) {
     Ring<RegVInfo>::iterator it = RingRVI.sort_min();
@@ -611,6 +612,7 @@ double Simulation::UP_ONESTEP(bool thermalized) {
         W.setXBEHIND(xout);
       }
       len += near_tau;
+      at_next_vertex = true;
       break;
     }
 
@@ -654,9 +656,12 @@ double Simulation::UP_ONESTEP(bool thermalized) {
 
   if (thermalized) {
     const int head_site = c_Site.id() - 1;
-    cf.count(c_time + len, c_time, head_site, tail_site, tail_tau);
-    ck.count((head_site - tail_site + LAT.NSITE) % LAT.NSITE, c_time + len,
-             c_time, tail_tau);
+    // The time of the vertex where the head has stopped, not c_time + len:
+    // they may differ by rounding, and at the tail of the worm that
+    // difference decides whether tau = 0 is counted.
+    const double top = at_next_vertex ? n_Vtime : c_time + len;
+    cf.count(top, c_time, head_site, tail_site, tail_tau);
+    ck.count(top, c_time, head_site, tail_site, tail_tau);
   }
 
   delete[] UI;
@@ -754,6 +759,7 @@ double Simulation::DOWN_ONESTEP(bool thermalized) {
   double near_tau = 0.0;
   double try_tau = 0.0;
   int out, xout;
+  bool at_next_vertex = false;
 
   while (true) {
     Ring<RegVInfo>::iterator it = RingRVI.sort_min();
@@ -826,6 +832,7 @@ double Simulation::DOWN_ONESTEP(bool thermalized) {
         W.setXBEHIND(xout);
       }
       len += near_tau;
+      at_next_vertex = true;
       break;
     }
 
@@ -869,9 +876,10 @@ double Simulation::DOWN_ONESTEP(bool thermalized) {
 
   if (thermalized) {
     const int head_site = c_Site.id() - 1;
-    cf.count(c_time, c_time - len, head_site, tail_site, tail_tau);
-    ck.count((head_site - tail_site + LAT.NSITE) % LAT.NSITE, c_time,
-             c_time - len, tail_tau);
+    // The time of the vertex where the head has stopped (see UP_ONESTEP)
+    const double bottom = at_next_vertex ? n_Vtime : c_time - len;
+    cf.count(c_time, bottom, head_site, tail_site, tail_tau);
+    ck.count(c_time, bottom, head_site, tail_site, tail_tau);
   }
 
   delete[] UI;

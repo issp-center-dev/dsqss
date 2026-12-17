@@ -104,7 +104,8 @@ def tagged(tagname: str, values) -> str:
     s = "<{0}>".format(tagname)
     for v in values:
         if type(v) is float:
-            s += " {0:0< 18}".format(v)
+            # not padded with zeros, which would be appended to an exponent
+            s += " {0: <18}".format(v)
         else:
             s += " {0}".format(v)
     s += " </{0}>\n".format(tagname)
