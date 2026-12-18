@@ -19,6 +19,7 @@ file(GLOB_RECURSE TEST_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.py")
 foreach(testfile ${TEST_FILES})
     configure_file(${testfile} ${CMAKE_BINARY_DIR}/test/pmwa COPYONLY)
 endforeach()
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../mpi_launcher.py ${CMAKE_BINARY_DIR}/test/pmwa COPYONLY)
 
 set(python_test_src
   test_pmwa_restart

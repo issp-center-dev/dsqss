@@ -31,6 +31,7 @@
 #include "displacement.hpp"
 #include "lattice.hpp"
 #include "parameter.hpp"
+#include "util.hpp"
 
 class CF {
  private:
@@ -241,14 +242,14 @@ void CF::load(std::ifstream& F) {
   if (nkinds != NKINDS) {
     std::cerr << "ERROR: nkinds is mismatched" << std::endl;
     std::cerr << "       cfinpfile maybe changed." << std::endl;
-    exit(1);
+    util::exit_all_processes(1);
   }
   if (nkinds > 0) {
     const int ntau = ACC[0].size();
     if (ntau != Ntau) {
       std::cerr << "ERROR: Ntau is mismatched" << std::endl;
       std::cerr << "       sfinpfile maybe changed." << std::endl;
-      exit(1);
+      util::exit_all_processes(1);
     }
   }
   Serialize::load(F, PHY);

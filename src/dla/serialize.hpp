@@ -26,6 +26,8 @@
 #include <string>
 #include <vector>
 
+#include "util.hpp"
+
 namespace Serialize {
 
 template <class T>
@@ -39,7 +41,7 @@ void load(std::ifstream& ifs, T& val) {
     std::fprintf(stderr,
                  "ERROR: failed to read a value from the checkpoint file "
                  "(truncated or corrupted).\n");
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 }
 template <class T>

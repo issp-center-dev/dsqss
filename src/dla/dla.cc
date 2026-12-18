@@ -36,6 +36,9 @@
 #include <string>
 #include <vector>
 
+#ifdef MULTI
+#include "../common/abort_on_exit.h"
+#endif
 #include "../common/version.h"
 #include "chainjob.hpp"
 #include "debug.hpp"
@@ -54,6 +57,7 @@ int main(int argc, char* argv[]) {
   // MPI  Initialization & Getting Size and Rank
 #ifdef MULTI
   MPI_Init(&argc, &argv);
+  dsqss::install_abort_handlers();
   MPI_Comm_size(MPI_COMM_WORLD, &N_PROC);
   MPI_Comm_rank(MPI_COMM_WORLD, &I_PROC);
 

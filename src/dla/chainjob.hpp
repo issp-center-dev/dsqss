@@ -28,6 +28,7 @@
 
 #include "../common/timer.hpp"
 #include "dla.hpp"
+#include "util.hpp"
 
 void Simulation::BinaryIO() {
   CJOBFILE =
@@ -86,7 +87,7 @@ bool Simulation::save() {
   }
   if ((NSEG_) != NSEG_count) {
     std::cout << "ERROR: We can't keep all segments." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   // -1 means warm's tail
@@ -118,7 +119,7 @@ bool Simulation::save() {
   }
   if ((NVER_) != NVER_count) {
     std::cout << "ERROR: We can't keep all vertices." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   int NVER_term = LAT.NSITE;
@@ -144,7 +145,7 @@ bool Simulation::save() {
   }  // terminal vertices
   if (NVER_term != NVER_count) {
     std::cout << "ERROR: We can't keep all vertices." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   int NVER_used = TheVertexPool.number_of_used_elements();
@@ -231,7 +232,7 @@ void Simulation::load() {
   }
   if ((NSEG_) != NSEG_count) {
     std::cout << "ERROR: We can't read all segments." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   int NVER_ = load<int>(cjobin);
@@ -268,7 +269,7 @@ void Simulation::load() {
         if (sit == oldID_S.end()) {
           std::cout << "ERROR: broken checkpoint (unknown segment ID " << SID_
                     << ")." << std::endl;
-          std::exit(1);
+          util::exit_all_processes(1);
         }
         V.setS(leg, *(sit->second));
       }
@@ -277,7 +278,7 @@ void Simulation::load() {
   }
   if ((NVER_) != NVER_count) {
     std::cout << "ERROR: We can't read all vertices." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   int NVER_term = load<int>(cjobin);
@@ -292,7 +293,7 @@ void Simulation::load() {
     if (VPID_ != VTYPE::UNDEF) {
       std::cout << "ERROR: We don't read vertices which should be Terminal."
                 << std::endl;
-      std::exit(1);
+      util::exit_all_processes(1);
     }
     int NLEG_ = load<int>(cjobin);
     for (int leg = 0; leg < NLEG_; leg++) {
@@ -301,7 +302,7 @@ void Simulation::load() {
       if (sit == oldID_S.end()) {
         std::cout << "ERROR: broken checkpoint (unknown segment ID " << SID_
                   << ")." << std::endl;
-        std::exit(1);
+        util::exit_all_processes(1);
       }
       V.setS(leg, *(sit->second));
     }
@@ -309,7 +310,7 @@ void Simulation::load() {
   }  // terminal vertices
   if (NVER_term != NVER_count) {
     std::cout << "ERROR: We can't read all terminal vertices." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   // set Segment._v
@@ -325,7 +326,7 @@ void Simulation::load() {
         std::cout << "ERROR: broken checkpoint (unknown vertex ID "
                   << (vit0 == oldID_V.end() ? VID_0 : VID_1) << ")."
                   << std::endl;
-        std::exit(1);
+        util::exit_all_processes(1);
       }
       S.BareSegment::setBottom(*(vit0->second));
       S.BareSegment::setTop(*(vit1->second));

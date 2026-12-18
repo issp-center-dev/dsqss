@@ -28,6 +28,7 @@
 #include "name.h"
 #include "parameter.hpp"
 #include "serialize.hpp"
+#include "util.hpp"
 #include "wavevector.hpp"
 
 struct ACC_smag {
@@ -281,7 +282,7 @@ void Measurement::load(std::ifstream& F) {
   if (NACC_ != Specific::NACC) {
     std::cerr << "ERROR: NACC is mismatched" << std::endl;
     std::cerr << "       model maybe changed." << std::endl;
-    exit(1);
+    util::exit_all_processes(1);
   }
   Serialize::load(F, ACC_SMAG);
 
@@ -290,7 +291,7 @@ void Measurement::load(std::ifstream& F) {
   if (NPHY_ != Specific::NPHY) {
     std::cerr << "ERROR: NPHY is mismatched" << std::endl;
     std::cerr << "       model maybe changed." << std::endl;
-    exit(1);
+    util::exit_all_processes(1);
   }
   Serialize::load(F, PHY_SMAG);
 }

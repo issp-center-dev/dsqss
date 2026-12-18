@@ -22,6 +22,10 @@
 #include <iostream>
 #include <vector>
 
+#ifdef MULTI
+#include "../common/abort_on_exit.h"
+#endif
+
 namespace util {
 template <class T>
 int min_index(const std::vector<T>& xs) {
@@ -50,9 +54,19 @@ int max_index(const std::vector<T>& xs) {
   return i;
 }
 
+// Ends the program at an error which only some of the MPI processes may
+// reach, stopping all of them (see ../common/abort_on_exit.h).
+[[noreturn]] inline void exit_all_processes(int status) {
+#ifdef MULTI
+  dsqss::abort_all_processes(status);
+#else
+  std::exit(status);
+#endif
+}
+
 void ERROR(const char* msg) {
   std::cerr << "ERROR: " << msg << std::endl;
-  std::exit(1);
+  exit_all_processes(1);
 }
 
 }  // namespace util
