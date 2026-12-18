@@ -113,11 +113,7 @@ Simulation::Simulation(Parameter& P0)
 
   reset_counters();
 
-  if (P.SIMTIME > 0.0) {
-    BinaryIO();
-  } else {
-    isChainjob = false;
-  }
+  BinaryIO();
   if (!isChainjob) {
     if (I_PROC == 0) {
       std::cout << "Determining hyperparameter NCYC : ";

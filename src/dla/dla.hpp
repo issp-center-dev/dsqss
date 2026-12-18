@@ -146,6 +146,8 @@ class Simulation {
   std::ofstream cjobout;
   std::ifstream cjobin;
   void BinaryIO();
+  bool check_checkpoint_states(int state);
+  void check_checkpoint_progress();
   void load();
   bool save();  // false if failed
   void end_cjob();
