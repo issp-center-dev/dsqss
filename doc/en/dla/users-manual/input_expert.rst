@@ -64,7 +64,8 @@ The list of parameters are the following,
     - DSQSS/DLA loads the checkpoint file and resumes the simulation if the checkpoint file exists.
         - If not, DSQSS/DLA starts a new simulation.
     - After the time specified by "simulationtime" (in seconds) has elapsed, DSQSS/DLA saves the state of the simulation into the checkpoint file and halts the simulation.
-    - The name of the checkpoint file is that of the main result file with a suffix ".cjob".
+    - Each MPI process has its own checkpoint file, the name of which is that of the main result file with a suffix ".<rank>.cjob" (e.g., ``sample.log.0.cjob``).
+    - A suspended simulation has to be resumed with the same number of MPI processes. DSQSS/DLA stops with an error message if the checkpoint files of the processes do not agree with each other.
 
   - When simulationtime <= 0.0
 

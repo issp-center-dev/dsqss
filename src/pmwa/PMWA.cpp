@@ -16,6 +16,7 @@
 
 #include <PMWA.h>
 
+#include "../common/abort_on_exit.h"
 #include "../common/from_string.h"
 #include <debug.hpp>
 
@@ -39,6 +40,7 @@ Dla::Dla(int NP, char **PLIST) {
   int p_num, my_rank;
 
   MPI_Init(&NP, &PLIST);
+  dsqss::install_abort_handlers();
   MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &p_num);
 
@@ -46,6 +48,7 @@ Dla::Dla(int NP, char **PLIST) {
     if (my_rank == 0) {
       std::cerr << "usage: " << PLIST[0] << " parameter_file" << std::endl;
     }
+    // all the processes come here
     MPI_Finalize();
     std::exit(1);
   }

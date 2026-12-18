@@ -25,6 +25,15 @@ add_test(NAME "dla/failures"
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/
   )
 
+if(MPI_FOUND)
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../mpi_launcher.py ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)
+  configure_file(mpi_failures.py ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)
+  add_test(NAME "dla/mpi_failures"
+    COMMAND env PYTHONPATH=${PYTHONPATH} ${PYTHON_EXECUTABLE} mpi_failures.py ${CMAKE_BINARY_DIR}/src/dla ${MPIEXEC_EXECUTABLE}
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/
+    )
+endif(MPI_FOUND)
+
 configure_file(staggered_magnetization.py ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)
 add_test(NAME "dla/staggered_magnetization"
   COMMAND env PYTHONPATH=${PYTHONPATH} ${PYTHON_EXECUTABLE} staggered_magnetization.py ${CMAKE_BINARY_DIR}/src/dla

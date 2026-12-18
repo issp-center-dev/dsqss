@@ -28,21 +28,140 @@
 
 #include "../common/timer.hpp"
 #include "dla.hpp"
+#include "util.hpp"
+
+// what a process does about the checkpoint
+namespace CHECKPOINT {
+enum {
+  NONE,         // no checkpoint file: starts a new run
+  SUSPENDED,    // goes on with the run of the checkpoint file
+  FINISHED,     // the run of the checkpoint file has been finished
+  UNUSED,       // simulationtime <= 0: starts a new run without checkpoints
+  INDEPENDENT,  // has its own parameters (runtype != 0)
+  NSTATES
+};
+}  // namespace CHECKPOINT
 
 void Simulation::BinaryIO() {
-  CJOBFILE =
-      P.OUTFILE + std::string(".") + tostring(I_PROC) + std::string(".cjob");
-  cjobin.open(CJOBFILE.c_str(), std::ios::in | std::ios::binary);
-
-  if (!cjobin) {
-    cjobin.close();
-    // A checkpoint file is not created until the first save(): an empty one
-    // left by a killed job could not be distinguished from a finished job.
-    isChainjob = false;
-  } else {
-    isChainjob = true;
-    load();
+  // A checkpoint file is not created until the first save(): an empty one
+  // left by a killed job could not be distinguished from a finished job.
+  int state = CHECKPOINT::UNUSED;
+  if (P.SIMTIME > 0.0) {
+    CJOBFILE =
+        P.OUTFILE + std::string(".") + tostring(I_PROC) + std::string(".cjob");
+    cjobin.open(CJOBFILE.c_str(), std::ios::in | std::ios::binary);
+    if (cjobin) {
+      Serialize::load(cjobin, isEnd);
+      state = isEnd ? CHECKPOINT::FINISHED : CHECKPOINT::SUSPENDED;
+    } else {
+      cjobin.close();
+      state = CHECKPOINT::NONE;
+    }
   }
+
+  const bool in_step = check_checkpoint_states(state);
+
+  if (state == CHECKPOINT::FINISHED) {
+    std::cout << "This simulation has been finished. Remove " << CJOBFILE
+              << " to run it again." << std::endl;
+    cjobin.close();
+    end_cjob();
+  }
+  isChainjob = (state == CHECKPOINT::SUSPENDED);
+  if (isChainjob) {
+    load();
+    if (in_step) {
+      check_checkpoint_progress();
+    }
+  }
+}
+
+// Stops all the processes unless they do the same about the checkpoint.
+// They go different ways by the state (a new run waits for NCYC from rank 0,
+// a suspended one goes on without it, a finished one waits in end_job()) and
+// would wait for each other forever, e.g., when the number of processes is
+// not that of the previous run.
+//
+// Returns whether the processes run in step with each other, i.e., none of
+// them has its own parameters.  Otherwise nothing is required of them, as
+// before, but all of them have to have their own parameters: the processes
+// which think so and the others would not agree on what to do here.
+//
+// All the processes call this, whatever their parameters are.
+bool Simulation::check_checkpoint_states(int state) {
+#ifdef MULTI
+  using namespace CHECKPOINT;
+  const int mystate = (P.RUNTYPE == 0) ? state : INDEPENDENT;
+  int mine[NSTATES] = {0};
+  int counts[NSTATES] = {0};
+  mine[mystate] = 1;
+  MPI_Allreduce(mine, counts, NSTATES, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+  if (counts[mystate] == N_PROC) {
+    return mystate != INDEPENDENT;
+  }
+  if (I_PROC == 0) {
+    std::cerr << "ERROR: the " << N_PROC
+              << " processes are not in the same state about the checkpoint "
+                 "files ("
+              << P.OUTFILE << ".<rank>.cjob):\n"
+              << "         " << counts[NONE] << " without the file,\n"
+              << "         " << counts[SUSPENDED] << " with a suspended run,\n"
+              << "         " << counts[FINISHED] << " with a finished run,\n"
+              << "         " << counts[UNUSED]
+              << " not using it (simulationtime <= 0),\n"
+              << "         " << counts[INDEPENDENT]
+              << " with their own parameters (runtype != 0).\n"
+              << "       To go on with the previous run, use the number of "
+                 "processes of that run. To start a new run, remove these "
+                 "files."
+              << std::endl;
+  }
+  cjobin.close();
+  // all the processes come here
+  end_job(1);
+  return false;  // not reached
+#else
+  (void)state;
+  return false;
+#endif
+}
+
+// Stops all the processes unless their checkpoint files are of the same
+// point of a run.  All of them are saved at the same point
+// (simtime_exceeded()), but the files of a run with fewer processes are left
+// when that run is suspended again: the processes would then finish at
+// different times, and the last collective operations would not match.
+//
+// All the processes call this after load(), when they run in step.
+void Simulation::check_checkpoint_progress() {
+#ifdef MULTI
+  const int N = 4;
+  int mine[N] = {P.NCYC, ISETstart, IMCSDstart, IMCSstart};
+  int lo[N];
+  int hi[N];
+  MPI_Allreduce(mine, lo, N, MPI_INT, MPI_MIN, MPI_COMM_WORLD);
+  MPI_Allreduce(mine, hi, N, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+  bool same = true;
+  for (int i = 0; i < N; ++i) {
+    same = same && (lo[i] == hi[i]);
+  }
+  if (same) {
+    return;
+  }
+  if (I_PROC == 0) {
+    std::cerr << "ERROR: the checkpoint files (" << P.OUTFILE
+              << ".<rank>.cjob) of the " << N_PROC
+              << " processes are not of the same point of a run: the sets "
+                 "done are from "
+              << lo[1] << " to " << hi[1] << ".\n"
+              << "       Some of them may be of a run with another number of "
+                 "processes. Remove these files to start a new run."
+              << std::endl;
+  }
+  cjobin.close();
+  // all the processes come here
+  end_job(1);
+#endif
 }
 
 bool Simulation::save() {
@@ -86,7 +205,7 @@ bool Simulation::save() {
   }
   if ((NSEG_) != NSEG_count) {
     std::cout << "ERROR: We can't keep all segments." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   // -1 means warm's tail
@@ -118,7 +237,7 @@ bool Simulation::save() {
   }
   if ((NVER_) != NVER_count) {
     std::cout << "ERROR: We can't keep all vertices." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   int NVER_term = LAT.NSITE;
@@ -144,7 +263,7 @@ bool Simulation::save() {
   }  // terminal vertices
   if (NVER_term != NVER_count) {
     std::cout << "ERROR: We can't keep all vertices." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   int NVER_used = TheVertexPool.number_of_used_elements();
@@ -184,14 +303,7 @@ void Simulation::load() {
   // old vertexID -> new vertex address
   std::map<int, Vertex *> oldID_V;
 
-  load(cjobin, isEnd);
-  if (isEnd) {
-    std::cout << "This simulation has been finished. Remove " << CJOBFILE
-              << " to run it again." << std::endl;
-    cjobin.close();
-    end_cjob();
-  }
-
+  // isEnd has been read in BinaryIO()
   load(cjobin, P.NCYC);
   load(cjobin, ISETstart);
   load(cjobin, IMCSDstart);
@@ -231,7 +343,7 @@ void Simulation::load() {
   }
   if ((NSEG_) != NSEG_count) {
     std::cout << "ERROR: We can't read all segments." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   int NVER_ = load<int>(cjobin);
@@ -268,7 +380,7 @@ void Simulation::load() {
         if (sit == oldID_S.end()) {
           std::cout << "ERROR: broken checkpoint (unknown segment ID " << SID_
                     << ")." << std::endl;
-          std::exit(1);
+          util::exit_all_processes(1);
         }
         V.setS(leg, *(sit->second));
       }
@@ -277,7 +389,7 @@ void Simulation::load() {
   }
   if ((NVER_) != NVER_count) {
     std::cout << "ERROR: We can't read all vertices." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   int NVER_term = load<int>(cjobin);
@@ -292,7 +404,7 @@ void Simulation::load() {
     if (VPID_ != VTYPE::UNDEF) {
       std::cout << "ERROR: We don't read vertices which should be Terminal."
                 << std::endl;
-      std::exit(1);
+      util::exit_all_processes(1);
     }
     int NLEG_ = load<int>(cjobin);
     for (int leg = 0; leg < NLEG_; leg++) {
@@ -301,7 +413,7 @@ void Simulation::load() {
       if (sit == oldID_S.end()) {
         std::cout << "ERROR: broken checkpoint (unknown segment ID " << SID_
                   << ")." << std::endl;
-        std::exit(1);
+        util::exit_all_processes(1);
       }
       V.setS(leg, *(sit->second));
     }
@@ -309,7 +421,7 @@ void Simulation::load() {
   }  // terminal vertices
   if (NVER_term != NVER_count) {
     std::cout << "ERROR: We can't read all terminal vertices." << std::endl;
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 
   // set Segment._v
@@ -325,7 +437,7 @@ void Simulation::load() {
         std::cout << "ERROR: broken checkpoint (unknown vertex ID "
                   << (vit0 == oldID_V.end() ? VID_0 : VID_1) << ")."
                   << std::endl;
-        std::exit(1);
+        util::exit_all_processes(1);
       }
       S.BareSegment::setBottom(*(vit0->second));
       S.BareSegment::setTop(*(vit1->second));
