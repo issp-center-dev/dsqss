@@ -5,7 +5,7 @@ import os
 import platform
 import unittest
 
-from mpi_launcher import check_failure, run
+from mpi_launcher import check_failure, describe, run
 
 is_python3 = int(platform.python_version_tuple()[0]) == 3
 
@@ -77,6 +77,7 @@ class Test_PMWA_RESTART(unittest.TestCase):
             self.assertEqual(0, status, out)
             os.remove("evout_mpi.log.1_rank1.dat")
             self.write_param("param.mpi.in", outfile="mpi.log", runtype=1)
+            print(describe("mpiexec"))
             problems = check_failure("mpiexec", 2, [exe, "param.mpi.in"])
             self.assertEqual([], problems, "\n".join(problems))
         finally:
