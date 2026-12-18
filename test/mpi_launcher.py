@@ -53,9 +53,16 @@ def run(mpiexec, nproc, command, options=(), timeout=60):
     Returns the exit status (None if it did not end in `timeout` seconds and
     was stopped) and the output.
     """
+    # Open MPI refuses more processes than cores unless it is told to accept
+    # them.  Open MPI 5 is told so by the environment, which needs no knowledge
+    # of the launcher: its version cannot be read from "mpiexec --version"
+    # where its help texts are not installed (Ubuntu 26.04), and the other
+    # launchers ignore the variable.
+    env = dict(os.environ)
+    env.setdefault("PRTE_MCA_rmaps_default_mapping_policy", ":oversubscribe")
     cmd = [mpiexec]
-    if _openmpi_major(mpiexec) is not None:
-        # more processes than cores are refused otherwise
+    major = _openmpi_major(mpiexec)
+    if major is not None and major < 5:
         cmd.append("--oversubscribe")
     cmd.extend(options)
     cmd.extend(["-np", str(nproc)])
@@ -66,6 +73,7 @@ def run(mpiexec, nproc, command, options=(), timeout=60):
         stderr=subprocess.STDOUT,
         universal_newlines=True,
         start_new_session=True,
+        env=env,
     )
     try:
         out, _ = p.communicate(timeout=timeout)
