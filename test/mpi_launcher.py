@@ -6,6 +6,22 @@ import signal
 import subprocess
 
 _versions = {}
+_accepted = {}
+
+TOLERANT = ["--runtime-options", "error-nonzero-status=0"]
+OVERSUBSCRIBE = ["--oversubscribe"]
+
+# "MPI_ABORT was invoked" (Open MPI), "application called MPI_Abort" (MPICH),
+# or the name "mpi-abort" of the help text which Open MPI could not open
+ABORT_REPORT = re.compile(r"mpi[_-]abort", re.IGNORECASE)
+
+
+def _environment():
+    # Open MPI 5 is told by the environment to accept more processes than
+    # cores; the other launchers ignore the variable.
+    env = dict(os.environ)
+    env.setdefault("PRTE_MCA_rmaps_default_mapping_policy", ":oversubscribe")
+    return env
 
 
 def _version(mpiexec):
@@ -23,16 +39,40 @@ def _version(mpiexec):
     return _versions[mpiexec]
 
 
-def _openmpi_major(mpiexec):
-    """major version of Open MPI, or None for the other launchers"""
-    # "mpiexec (OpenRTE) 4.1.6" or "mpiexec (Open MPI) 5.0.9"
-    m = re.search(r"\((?:OpenRTE|Open MPI)\) (\d+)\.", _version(mpiexec))
-    return int(m.group(1)) if m else None
+def _accepts(mpiexec, options):
+    """whether the launcher starts a process with `options`.
+
+    What the launcher can do is found by trying it, not by its name or
+    version: "mpiexec --version" of Open MPI 5 tells neither where its help
+    texts are not installed (Ubuntu 26.04).
+    """
+    key = (mpiexec, tuple(options))
+    if key not in _accepted:
+        try:
+            p = subprocess.run(
+                [mpiexec] + list(options) + ["-np", "1", "true"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                universal_newlines=True,
+                timeout=60,
+                env=_environment(),
+            )
+            _accepted[key] = p.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            _accepted[key] = False
+    return _accepted[key]
+
+
+def _is_openmpi(mpiexec):
+    # an option of Open MPI, and not a launcher which accepts anything
+    return _accepts(mpiexec, OVERSUBSCRIBE) and not _accepts(
+        mpiexec, ["--no-such-option-of-any-launcher"]
+    )
 
 
 def reports_abort(mpiexec):
     """whether the launcher is known to mention MPI_Abort when it is called"""
-    return _openmpi_major(mpiexec) is not None or "HYDRA" in _version(mpiexec)
+    return _is_openmpi(mpiexec) or "HYDRA" in _version(mpiexec)
 
 
 def tolerant_options(mpiexec):
@@ -41,10 +81,20 @@ def tolerant_options(mpiexec):
 
     None if such options are not known for this launcher.
     """
-    major = _openmpi_major(mpiexec)
-    if major is not None and major >= 5:
-        return ["--runtime-options", "error-nonzero-status=0"]
-    return None
+    return TOLERANT if _accepts(mpiexec, TOLERANT) else None
+
+
+def describe(mpiexec):
+    """what was found about the launcher, for the log of a test"""
+    return (
+        "launcher {0}: Open MPI: {1}; reports MPI_Abort: {2}; "
+        "tolerant options: {3}".format(
+            mpiexec,
+            _is_openmpi(mpiexec),
+            reports_abort(mpiexec),
+            tolerant_options(mpiexec),
+        )
+    )
 
 
 def run(mpiexec, nproc, command, options=(), timeout=60):
@@ -53,17 +103,10 @@ def run(mpiexec, nproc, command, options=(), timeout=60):
     Returns the exit status (None if it did not end in `timeout` seconds and
     was stopped) and the output.
     """
-    # Open MPI refuses more processes than cores unless it is told to accept
-    # them.  Open MPI 5 is told so by the environment, which needs no knowledge
-    # of the launcher: its version cannot be read from "mpiexec --version"
-    # where its help texts are not installed (Ubuntu 26.04), and the other
-    # launchers ignore the variable.
-    env = dict(os.environ)
-    env.setdefault("PRTE_MCA_rmaps_default_mapping_policy", ":oversubscribe")
     cmd = [mpiexec]
-    major = _openmpi_major(mpiexec)
-    if major is not None and major < 5:
-        cmd.append("--oversubscribe")
+    if _accepts(mpiexec, OVERSUBSCRIBE):
+        # for Open MPI 4, which does not read the variable of _environment()
+        cmd.extend(OVERSUBSCRIBE)
     cmd.extend(options)
     cmd.extend(["-np", str(nproc)])
     cmd.extend(command)
@@ -73,7 +116,7 @@ def run(mpiexec, nproc, command, options=(), timeout=60):
         stderr=subprocess.STDOUT,
         universal_newlines=True,
         start_new_session=True,
-        env=env,
+        env=_environment(),
     )
     try:
         out, _ = p.communicate(timeout=timeout)
@@ -116,7 +159,7 @@ def check_failure(mpiexec, nproc, command, timeout=60):
         elif status == 0:
             found.append("ended with the status 0")
         # also tells that the program was started at all
-        if reports_abort(mpiexec) and "mpi_abort" not in out.lower():
+        if reports_abort(mpiexec) and not ABORT_REPORT.search(out):
             found.append("MPI_Abort was not called")
         if found:
             problems.extend(f + where for f in found)

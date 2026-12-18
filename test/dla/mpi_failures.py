@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 from common import cleanup, geninp
-from mpi_launcher import check_failure
+from mpi_launcher import ABORT_REPORT, check_failure, describe
 
 if len(sys.argv) < 2:
     print("usage: python mpi_failures.py <path/to/bin> [mpiexec]")
@@ -99,11 +99,12 @@ def test_single_process_does_not_call_mpi_abort():
     problems = []
     if p.returncode != 1:
         problems.append("ended with the status {0}".format(p.returncode))
-    if "mpi_abort" in p.stdout.lower():
+    if ABORT_REPORT.search(p.stdout):
         problems.append("MPI_Abort was called")
     return problems
 
 
+print(describe(MPIEXEC))
 failed = False
 for testname, test in sorted(globals().items()):
     if not testname.startswith("test_"):
