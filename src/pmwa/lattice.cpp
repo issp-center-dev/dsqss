@@ -460,6 +460,7 @@ void Lattice::make_Parallel(Parallel *_PR) {
                    "(NLdiv^d * NBdiv = "
                 << PR->NtNs << " for this lattice file)." << std::endl;
     }
+    // all the processes come here
     MPI_Finalize();
     exit(1);
   }

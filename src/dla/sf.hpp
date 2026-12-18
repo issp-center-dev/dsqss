@@ -27,6 +27,7 @@
 #include "debug.hpp"
 #include "lattice.hpp"
 #include "parameter.hpp"
+#include "util.hpp"
 #include "wavevector.hpp"
 
 class SF {
@@ -228,14 +229,14 @@ void SF::load(std::ifstream& F) {
   if (nk != NK) {
     std::cerr << "ERROR: NK is mismatched" << std::endl;
     std::cerr << "       sfinpfile maybe changed." << std::endl;
-    exit(1);
+    util::exit_all_processes(1);
   }
   if (NK > 0) {
     const int ntau = ACC[0].size();
     if (ntau != Ntau) {
       std::cerr << "ERROR: Ntau is mismatched" << std::endl;
       std::cerr << "       sfinpfile maybe changed." << std::endl;
-      exit(1);
+      util::exit_all_processes(1);
     }
   }
   Serialize::load(F, PHY);

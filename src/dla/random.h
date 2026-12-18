@@ -24,6 +24,7 @@
 #include <string>
 
 #include "serialize.hpp"
+#include "util.hpp"
 
 typedef unsigned int Rint;
 
@@ -92,7 +93,7 @@ inline void load(std::ifstream& ifs, Random& rng) {
     std::fprintf(stderr,
                  "ERROR: failed to restore the random number generator "
                  "state from the checkpoint file.\n");
-    std::exit(1);
+    util::exit_all_processes(1);
   }
 }
 

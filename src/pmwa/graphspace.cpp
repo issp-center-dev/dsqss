@@ -1,5 +1,7 @@
 #include "Graph_functions.h"
 
+#include "../common/abort_on_exit.h"
+
 bool ascending(const GraphSpace::Vertex &_p1, const GraphSpace::Vertex &_p2) {
   return _p1.t < _p2.t;
 }
@@ -163,28 +165,25 @@ void GraphSpace::initialev(std::string const &Eventfile_old, My_rdm *MR, int cb,
         if (fabs(tmp_B_old - BetaOldOrg) < pow(10.0, -12)) {
           cout << "Annealing rate=" << B / oldB << endl;  // B: beta
         } else {
-          if (PR->my_rank == 0) {
-            cerr << "oldB = " << BetaOldOrg
-                 << " is not same the beta =" << tmp_B_old
-                 << " written in the input file" << endl;
-          }
+          // An error which only some of the processes may reach (each
+          // has its own event file): not MPI_Finalize() and exit(), with
+          // which the other processes would wait for this one forever
+          cerr << "ERROR: rank " << my_rank << ": oldbeta = " << BetaOldOrg
+               << " of the input file is not the beta = " << tmp_B_old
+               << " of the event file " << Eventfile_old << endl;
           fin.close();
-          MPI_Finalize();
-          exit(1);
+          dsqss::abort_all_processes(1);
         }
       } else {
         if (PR->FlgRestart) {
           if (fabs(tmp_B_old - BetaOrg) < pow(10.0, -12)) {
             cout << "Restart calculation starts." << endl;
           } else {
-            if (PR->my_rank == 0) {
-              cerr << "B = " << BetaOrg
-                   << " is not same the beta =" << tmp_B_old
-                   << " written in the input file" << endl;
-            }
+            cerr << "ERROR: rank " << my_rank << ": beta = " << BetaOrg
+                 << " of the input file is not the beta = " << tmp_B_old
+                 << " of the event file " << Eventfile_old << endl;
             fin.close();
-            MPI_Finalize();
-            exit(1);
+            dsqss::abort_all_processes(1);
           }
         }
       }
@@ -199,14 +198,12 @@ void GraphSpace::initialev(std::string const &Eventfile_old, My_rdm *MR, int cb,
         if (new_event_L.type == 2) {
           if (!(fin >> dummy >> new_event_R.t >> new_event_R.type >>
                 new_event_R.p >> xr)) {
-            if (PR->my_rank == 0) {
-              cerr << "ERROR: event file is truncated: a two-site vertex "
-                      "is missing its partner record."
-                   << endl;
-            }
+            cerr << "ERROR: rank " << my_rank
+                 << ": event file is truncated: a two-site vertex "
+                    "is missing its partner record."
+                 << endl;
             fin.close();
-            MPI_Finalize();
-            exit(1);
+            dsqss::abort_all_processes(1);
           }
         }
 
@@ -233,12 +230,9 @@ void GraphSpace::initialev(std::string const &Eventfile_old, My_rdm *MR, int cb,
         }
       }
     } else {
-      if (PR->my_rank == 0) {
-        cerr << "rank " << my_rank
-             << ":no evfile found, start a new calculation" << endl;
-      }
-      MPI_Finalize();
-      exit(1);
+      cerr << "ERROR: rank " << my_rank << ": event file " << Eventfile_old
+           << " not found; the run cannot be resumed." << endl;
+      dsqss::abort_all_processes(1);
     }
   } else {
     Ncyc = 30;
@@ -693,7 +687,7 @@ GraphSpace::Vertex &GraphSpace::push_event(const Vertex &new_event) {
          << "). Growing the event buffer would invalidate all worldline "
             "links. Increase nvermax."
          << endl;
-    exit(1);
+    dsqss::abort_all_processes(1);
   }
   ev.push_back(new_event);
   return ev.back();
@@ -842,7 +836,7 @@ void GraphSpace::parity_check(My_rdm *MR, int py, double *x, int &j,
     cout << "ERROR: rank " << my_rank
          << ": the number of worms in a segment (=" << j
          << ") exceeds nwormax (=" << WMAX << "). Increase nwormax." << endl;
-    exit(1);
+    dsqss::abort_all_processes(1);
   }
 
   if (j != 0) {

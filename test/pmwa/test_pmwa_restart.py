@@ -1,8 +1,11 @@
 from __future__ import print_function
 
+import glob
 import os
 import platform
 import unittest
+
+from mpi_launcher import check_failure, describe, run
 
 is_python3 = int(platform.python_version_tuple()[0]) == 3
 
@@ -57,6 +60,63 @@ class Test_PMWA_RESTART(unittest.TestCase):
                 "param.broken.in", latfile="lattice.broken.xml", outfile="broken.log"
             )
             self.assertNotEqual(0, os.system(self.path_to_exe + " param.broken.in"))
+        finally:
+            os.chdir(self.cwd)
+
+    def test_pmwa_failure_of_one_process_stops_the_others(self):
+        # Each process has its own event file.  Without that of rank 1, only
+        # the process of rank 1 fails, and the other one must not wait for it
+        # forever, whether the launcher stops it or not.
+        os.chdir(self.cwd + self.path_to_test)
+        try:
+            exe = os.path.abspath(self.path_to_exe)
+            for f in glob.glob("*evout_mpi.log.*"):
+                os.remove(f)
+            self.write_param("param.mpi.in", outfile="mpi.log", runtype=0)
+            status, out = run("mpiexec", 2, [exe, "param.mpi.in"])
+            self.assertEqual(0, status, out)
+            os.remove("evout_mpi.log.1_rank1.dat")
+            self.write_param("param.mpi.in", outfile="mpi.log", runtype=1)
+            print(describe("mpiexec"))
+            problems = check_failure("mpiexec", 2, [exe, "param.mpi.in"])
+            self.assertEqual([], problems, "\n".join(problems))
+        finally:
+            os.chdir(self.cwd)
+
+    # Errors which all the processes reach: they end by themselves with
+    # MPI_Finalize(), and the message of rank 0 must not be lost by the other
+    # processes stopping the job first.
+
+    def test_pmwa_usage_is_reported(self):
+        os.chdir(self.cwd + self.path_to_test)
+        try:
+            exe = os.path.abspath(self.path_to_exe)
+            status, out = run("mpiexec", 2, [exe])
+            self.assertEqual(1, status, out)
+            self.assertIn("usage:", out)
+        finally:
+            os.chdir(self.cwd)
+
+    def test_pmwa_wrong_number_of_processes_is_reported(self):
+        os.chdir(self.cwd + self.path_to_test)
+        try:
+            exe = os.path.abspath(self.path_to_exe)
+            # 2 domains along the imaginary time: the number of processes has
+            # to be a multiple of 2
+            with open("lattice.xml") as f:
+                lattice = f.read()
+            decomposition = "<NumberOfBDecomposition> {0} </NumberOfBDecomposition>"
+            self.assertIn(decomposition.format(1), lattice)
+            with open("lattice.domains.xml", "w") as f:
+                f.write(
+                    lattice.replace(decomposition.format(1), decomposition.format(2))
+                )
+            self.write_param(
+                "param.domains.in", latfile="lattice.domains.xml", outfile="domains.log"
+            )
+            status, out = run("mpiexec", 3, [exe, "param.domains.in"])
+            self.assertEqual(1, status, out)
+            self.assertIn("the number of MPI processes (3)", out)
         finally:
             os.chdir(self.cwd)
 

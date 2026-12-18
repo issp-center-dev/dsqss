@@ -221,7 +221,7 @@ inline Parameter::Parameter(int NP, char** PLIST) {
     std::ifstream ifs2(FILENAME);
     if (ifs2.fail()) {
       printf("no such File: %s\n", FILENAME);
-      exit(1);
+      util::exit_all_processes(1);
     }
     readfile(FILENAME);
   }
